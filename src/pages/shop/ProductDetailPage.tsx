@@ -9,7 +9,7 @@ import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
 import { formatCurrency } from '@/lib/utils/formatters';
 import {
   ArrowLeft,
-  Truck,
+  Camera,
   ShieldCheck,
   Phone,
   MessageCircle,
@@ -352,11 +352,13 @@ export default function ProductDetailPage() {
               <div className="p-4 rounded-[calc(1.75rem-0.25rem)] bg-cream grid grid-cols-2 gap-3">
                 <div className="flex gap-2.5 items-center">
                   <div className="w-9 h-9 rounded-full bg-primary/30 flex items-center justify-center text-primary-dark shrink-0">
-                    <Truck size={16} />
+                    <Camera size={16} />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-xs text-foreground">Giao hàng miễn phí</h4>
-                    <p className="text-[11px] text-gray-500">Cho đơn từ 500k</p>
+                    <h4 className="font-semibold text-xs text-foreground">
+                      Chụp ảnh trước khi giao
+                    </h4>
+                    <p className="text-[11px] text-gray-500">Gửi ảnh duyệt trước khi ship</p>
                   </div>
                 </div>
 
