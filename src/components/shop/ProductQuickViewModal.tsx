@@ -10,6 +10,8 @@ import {
   Sparkles,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Product } from '@/types/product';
 import { formatCurrency } from '@/lib/utils/formatters';
@@ -56,6 +58,20 @@ export function ProductQuickViewModal({ product, isOpen, onClose }: ProductQuick
 
   const images = product.images && product.images.length > 0 ? product.images : [product.imageUrl];
   const activeImage = selectedImage || product.imageUrl;
+  const currentImageIndex = Math.max(
+    0,
+    images.findIndex((img) => img === activeImage),
+  );
+
+  const handlePrevImage = () => {
+    const prevIdx = (currentImageIndex - 1 + images.length) % images.length;
+    setSelectedImage(images[prevIdx]);
+  };
+
+  const handleNextImage = () => {
+    const nextIdx = (currentImageIndex + 1) % images.length;
+    setSelectedImage(images[nextIdx]);
+  };
 
   // Map flowerType UUIDs or Names to human readable names
   const flowerTypeNames = (product.flowerType || []).map(
@@ -88,6 +104,31 @@ export function ProductQuickViewModal({ product, isOpen, onClose }: ProductQuick
                   </span>
                 )}
               </div>
+
+              {/* Prev / Next Image Controls */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Ảnh trước"
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm border border-border/80 text-foreground hover:bg-white shadow-sm flex items-center justify-center transition-all cursor-pointer"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Ảnh tiếp theo"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm border border-border/80 text-foreground hover:bg-white shadow-sm flex items-center justify-center transition-all cursor-pointer"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                  <span className="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-white text-[11px] font-medium tabular-nums">
+                    {currentImageIndex + 1} / {images.length}
+                  </span>
+                </>
+              )}
             </div>
 
             {/* Thumbnail Navigation */}
