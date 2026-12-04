@@ -1,5 +1,6 @@
 export const DEFAULT_SITE_URL = 'https://sulleybanhoa.vercel.app';
 export const DEFAULT_OG_IMAGE_PATH = '/og-default.jpg';
+export const GOOGLE_SITE_VERIFICATION = 'B6hetkIN6sIQSFBNXGr895c7F5Ea76LKzzFlwoOgT44';
 
 export const STORE_NAP_SERVER = {
   brandName: 'Sulley Floral Studio',
@@ -194,6 +195,7 @@ export function buildBotHtmlDocument(options) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="${GOOGLE_SITE_VERIFICATION}" />
     <title>${title}</title>
     <meta name="description" content="${description}" />
     ${robotsOrCanonical}

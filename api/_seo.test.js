@@ -204,6 +204,10 @@ test('renderBotPage renders Florist JSON-LD with latest Phu Nhuan NAP on homepag
   try {
     const home = await renderBotPage('/', 'https://sulleybanhoa.vercel.app');
     assert.equal(home.status, 200);
+    assert.match(
+      home.html,
+      /<meta name="google-site-verification" content="B6hetkIN6sIQSFBNXGr895c7F5Ea76LKzzFlwoOgT44" \/>/,
+    );
     assert.match(home.html, /"@type":"Florist"/);
     assert.match(home.html, /171bis Trần Huy Liệu, Phú Nhuận, TPHCM/);
     assert.match(home.html, /dotanthanhvlog@gmail\.com/);
