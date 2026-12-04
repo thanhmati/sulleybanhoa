@@ -1,15 +1,25 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowUpRight, Instagram, Facebook, Heart } from 'lucide-react';
+import { ArrowUpRight, Instagram, Facebook, Heart, MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { Logo } from '@/components/shared/Logo';
+import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
+import { STORE_NAP } from '@/lib/constants/seo.constant';
 
 export function Footer() {
+  const { data: settings } = useStoreSettingsQuery();
+  const contact = settings?.store_contact;
+  const phone = contact?.phone?.trim() || STORE_NAP.phone;
+  const phoneHref = `tel:${phone.replace(/\D/g, '') || '0349081629'}`;
+  const email = contact?.email?.trim() || STORE_NAP.email;
+  const address = contact?.address?.trim() || STORE_NAP.address;
+  const openHours = contact?.openHours?.trim() || STORE_NAP.openHours;
+
   return (
     <footer className="bg-charcoal text-cream pt-20 pb-10 border-t border-white/5">
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
-          {/* Brand Intro Column */}
-          <div className="md:col-span-4 space-y-6">
+          {/* Brand Intro & NAP Column */}
+          <div className="md:col-span-4 space-y-5">
             <Link to="/">
               <Logo className="text-white [&_span]:text-white" />
             </Link>
@@ -17,11 +27,34 @@ export function Footer() {
               Mang sự tĩnh lặng & tinh tế của thiên nhiên vào không gian sống của bạn. Mỗi bó hoa là
               một tác phẩm nghệ thuật phong cách Hàn Quốc độc bản.
             </p>
-            <div className="flex gap-3 pt-2">
+            <address className="not-italic space-y-2 text-xs text-white/75 pt-1">
+              <p className="flex items-start gap-2">
+                <MapPin size={14} className="text-primary shrink-0 mt-0.5" />
+                <span>{address}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone size={14} className="text-primary shrink-0" />
+                <a href={phoneHref} className="hover:text-primary transition-colors">
+                  {phone}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail size={14} className="text-primary shrink-0" />
+                <a href={`mailto:${email}`} className="hover:text-primary transition-colors">
+                  {email}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Clock size={14} className="text-primary shrink-0" />
+                <span>{openHours}</span>
+              </p>
+            </address>
+            <div className="flex gap-3 pt-1">
               <a
                 href="https://www.instagram.com/sulleybanhoa/"
                 target="_blank"
                 rel="noreferrer"
+                aria-label="Instagram Sulley Floral Studio"
                 className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:bg-primary hover:text-white hover:border-primary transition-all"
               >
                 <Instagram size={18} />
@@ -30,6 +63,7 @@ export function Footer() {
                 href="https://www.facebook.com/profile.php?id=100071601660594"
                 target="_blank"
                 rel="noreferrer"
+                aria-label="Facebook Sulley Floral Studio"
                 className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:bg-primary hover:text-white hover:border-primary transition-all"
               >
                 <Facebook size={18} />

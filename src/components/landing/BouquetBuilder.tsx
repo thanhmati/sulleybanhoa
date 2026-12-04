@@ -12,10 +12,10 @@ import {
   ChevronLeft,
   Sparkles,
 } from 'lucide-react';
-import heroBg from '@/assets/hero-bg.png';
-import product1 from '@/assets/product-1.png';
-import product2 from '@/assets/product-2.png';
-import product3 from '@/assets/product-3.png';
+import heroBg from '@/assets/hero-bg.webp';
+import product1 from '@/assets/product-1.webp';
+import product2 from '@/assets/product-2.webp';
+import product3 from '@/assets/product-3.webp';
 
 // Options interfaces
 interface ToneOption {

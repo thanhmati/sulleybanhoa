@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { SEO } from '@/components/shared/SEO';
 import { ProductCard } from '@/components/shop/ProductCard';
+import { STORE_NAP, buildCanonicalUrl } from '@/lib/constants/seo.constant';
+import { buildBreadcrumbSchema, buildProductSchema } from '@/lib/utils/schema-org';
 
 export default function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -80,6 +82,11 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="container mx-auto px-4 py-24 text-center max-w-lg space-y-4">
+        <SEO
+          title="Không tìm thấy sản phẩm"
+          description="Sản phẩm bạn đang tìm kiếm có thể đã tạm ngưng hoặc không tồn tại."
+          noindex
+        />
         <h2 className="text-3xl font-serif text-foreground">Không tìm thấy sản phẩm</h2>
         <p className="text-gray-500 text-sm">
           Sản phẩm bạn đang tìm kiếm có thể đã tạm ngưng hoặc không tồn tại.
@@ -132,13 +139,18 @@ export default function ProductDetailPage() {
     setActiveImage(galleryImages[nextIdx]);
   };
 
-  const contactPhone = settings?.store_contact?.phone || '034 908 1629';
+  const contactPhone = settings?.store_contact?.phone || STORE_NAP.phone;
   const contactPhoneDigits = contactPhone.replace(/\D/g, '') || '0349081629';
   const contactPhoneHref = `tel:${contactPhoneDigits}`;
   const rawZaloUrl = (settings?.store_contact?.zaloUrl || '').trim();
   const isBareZaloHome = /^https?:\/\/(www\.)?zalo\.me\/?$/i.test(rawZaloUrl);
   const contactZaloUrl =
     rawZaloUrl && !isBareZaloHome ? rawZaloUrl : `https://zalo.me/${contactPhoneDigits}`;
+  const canonicalPath = getProductPath(product);
+  const canonicalUrl = buildCanonicalUrl(canonicalPath);
+  const productSeoDescription =
+    product.description?.trim() ||
+    `${product.name} (${categoryName}) giá ${formatCurrency(product.price)} - Thiết kế hoa tươi Hàn Quốc tại ${STORE_NAP.vietnameseName}, giao nhanh 2H TP.HCM.`;
 
   return (
     <div className="relative overflow-hidden bg-dot-pattern min-h-screen">
@@ -146,7 +158,21 @@ export default function ProductDetailPage() {
       <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-primary/30 to-secondary/30 rounded-full blur-[130px] -z-10 pointer-events-none" />
 
       <div className="container mx-auto px-4 max-w-6xl py-5 md:py-6">
-        <SEO title={product.name} description={product.description} image={product.imageUrl} />
+        <SEO
+          title={product.name}
+          description={productSeoDescription}
+          type="product"
+          image={product.imageUrl}
+          canonicalPath={canonicalPath}
+          jsonLd={[
+            buildProductSchema(product, categoryName, canonicalUrl),
+            buildBreadcrumbSchema([
+              { name: 'Trang chủ', path: '/' },
+              { name: 'Cửa hàng', path: '/shop' },
+              { name: product.name, path: canonicalPath },
+            ]),
+          ]}
+        />
 
         {/* Back Navigation Pill */}
         <div className="mb-4 md:mb-5">
@@ -180,6 +206,10 @@ export default function ProductDetailPage() {
                 <img
                   src={activeImage || product.imageUrl}
                   alt={product.name}
+                  width={800}
+                  height={1000}
+                  fetchPriority="high"
+                  decoding="sync"
                   className="w-full h-full object-cover transition-all duration-500"
                 />
 
@@ -227,6 +257,10 @@ export default function ProductDetailPage() {
                     <img
                       src={img}
                       alt={`${product.name} ${index + 1}`}
+                      width={60}
+                      height={60}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover rounded-[10px]"
                     />
                   </button>

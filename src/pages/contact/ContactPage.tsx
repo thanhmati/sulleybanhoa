@@ -5,25 +5,35 @@ import { Card, CardContent } from '@/components/ui/card';
 import { MapPin, Phone, Mail, Clock, Send } from 'lucide-react';
 import { SEO } from '@/components/shared/SEO';
 import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
+import { STORE_NAP } from '@/lib/constants/seo.constant';
+import { buildBreadcrumbSchema, buildFloristSchema } from '@/lib/utils/schema-org';
 import type { StoreContactConfig } from '@/types/store-setting';
 
 export default function ContactPage() {
   const { data: settings } = useStoreSettingsQuery();
 
   const contact: StoreContactConfig = settings?.store_contact || {
-    phone: '034 908 1629',
-    email: 'sulleybanhoa@gmail.com',
-    address: '62/291 Lý Chính Thắng, P. Võ Thị Sáu, Q.3, TP.HCM',
-    zaloUrl: 'https://zalo.me/0349081629',
-    openHours: 'Thứ 2 - CN: 8:00 - 21:00',
+    phone: STORE_NAP.phone,
+    email: STORE_NAP.email,
+    address: STORE_NAP.address,
+    zaloUrl: STORE_NAP.zaloUrl,
+    openHours: STORE_NAP.openHours,
   };
 
   return (
     <>
       <SEO
         title="Liên hệ"
-        description={`Liên hệ với Sulleybanhoa để được tư vấn thiết kế hoa tươi phong cách Hàn Quốc. Hotline: ${contact.phone}.`}
+        description={`Liên hệ Sulley Floral Studio tại ${contact.address} để tư vấn thiết kế hoa tươi phong cách Hàn Quốc. Hotline: ${contact.phone}.`}
         image={contact.bannerImageUrl || undefined}
+        canonicalPath="/contact"
+        jsonLd={[
+          buildFloristSchema(contact),
+          buildBreadcrumbSchema([
+            { name: 'Trang chủ', path: '/' },
+            { name: 'Liên hệ', path: '/contact' },
+          ]),
+        ]}
       />
 
       <div className="relative overflow-hidden bg-dot-pattern min-h-screen">
@@ -50,6 +60,10 @@ export default function ContactPage() {
                 <img
                   src={contact.bannerImageUrl}
                   alt={contact.title || 'Không gian tiệm hoa Sulley'}
+                  width={1260}
+                  height={360}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -123,6 +137,7 @@ export default function ContactPage() {
               <div className="p-2 rounded-[2.2rem] bg-white border border-border shadow-md">
                 <div className="w-full h-64 rounded-[calc(2.2rem-0.5rem)] overflow-hidden">
                   <iframe
+                    title="Bản đồ chỉ đường Sulley Floral Studio - Tiệm Hoa Trên Mây"
                     src={
                       contact.mapIframeUrl ||
                       'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.2761115412436!2d106.68282667551551!3d10.790151989359448!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752900722c2fcf%3A0xfcb1af35d99770ae!2zVGnhu4dtIEhvYSBUcsOqbiBNw6J5!5e0!3m2!1svi!2s!4v1766046454452!5m2!1svi!2s'

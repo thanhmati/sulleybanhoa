@@ -379,3 +379,152 @@ Tài liệu chi tiết phân chia công việc (Task Breakdown) cho 2 pha chuy�
 - [x] **Task 10.1.3:** Tích hợp cấu hình hình ảnh vào toàn bộ 4 tab trang trong [src/pages/setting/components/StoreConfigPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/setting/components/StoreConfigPage.tsx).
 - [x] **Task 10.1.4:** Kết nối hiển thị ảnh động và OG Image SEO trên [LandingPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/landing/LandingPage.tsx), [AboutPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/about/AboutPage.tsx), [ShopPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/shop/ShopPage.tsx) và [ContactPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/contact/ContactPage.tsx).
 - [x] **Task 10.1.5:** Kiểm thử `pnpm build` và `pnpm lint`.
+
+---
+
+## 🟢 PHA 11: Tối ưu Nền tảng Kỹ thuật SEO, Core Web Vitals & Bot Indexing (Technical SEO Foundation)
+
+> **Mục tiêu:** Giải quyết triệt để các điểm nghẽn kỹ thuật đang cản trở Google thu thập dữ liệu và xếp hạng trên kiến trúc React SPA hiện tại: giảm mạnh dung lượng JS tải lần đầu cho khách xem hoa, chuẩn hóa HTML/Metadata/Canonical, tích hợp dữ liệu có cấu trúc Schema.org (Rich Snippets giá tiền VND & địa điểm tiệm hoa), tạo `robots.txt` + `sitemap.xml` động và xử lý hiển thị Meta/Pre-render cho Googlebot, Zalo, Facebook.
+>
+> **Tuân thủ `AGENTS.md`:** Không tự ý cài thêm thư viện ngoài danh sách cho phép khi chưa có xác nhận của người dùng; toàn bộ thay đổi ở pha này chỉ tác động tầng Frontend & Vercel Serverless/Config, **không can thiệp schema hay dữ liệu Supabase production**.
+
+### 11.1 Tối ưu Bundle JS & Chỉ số Core Web Vitals (LCP, CLS, INP)
+
+- [x] **Task 11.1.1:** Chuyển toàn bộ các trang quản trị và xác thực đang import trực tiếp trong [src/app/router/routes.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/app/router/routes.tsx) (`DashboardPage`, `OrderListPage`, `OrderDetailPage`, `UserListPage`, `FinanceTransactionListPage`, `LoginPage`, `NotFoundPage`) sang cơ chế `React.lazy()` bọc `Suspense` để tách hoàn toàn code Admin khỏi bundle Storefront công khai (giảm bundle đầu vào từ `~1.8 MB` xuống `~250–350 KB`).
+- [x] **Task 11.1.2:** Cấu hình `build.rollupOptions.output.manualChunks` trong [vite.config.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vite.config.ts) để tách riêng các thư viện nặng chỉ phục vụ Admin (`recharts`, `@tanstack/react-table`, `@dnd-kit`, `html-to-image`, `qrcode.react`) giúp trình duyệt cache hiệu quả và tăng tốc độ phản hồi (INP) trên thiết bị di động.
+- [x] **Task 11.1.3:** Tối ưu tải hình ảnh trên Storefront công khai:
+  - Chuyển đổi và nén các ảnh tĩnh dung lượng lớn (`460 KB – 730 KB`) trong `public/images/` và `src/assets/` sang định dạng `.webp` nhẹ sắc nét.
+  - Bổ sung `fetchPriority="high"`, `decoding="sync"` và kích thước khung tỷ lệ chuẩn cho ảnh Hero chính (LCP element) tại [src/pages/landing/LandingPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/landing/LandingPage.tsx).
+  - Thêm `loading="lazy"` và `decoding="async"` cho toàn bộ ảnh danh sách sản phẩm và banner phụ bên dưới màn hình đầu tiên tại [src/components/shop/ProductCard.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/components/shop/ProductCard.tsx), [src/components/landing/OccasionShowcase.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/components/landing/OccasionShowcase.tsx), [src/pages/about/AboutPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/about/AboutPage.tsx) và [src/pages/contact/ContactPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/contact/ContactPage.tsx).
+
+---
+
+### 11.2 Chuẩn hóa HTML Gốc, Canonical, Meta Tags & Xử lý Noindex / Soft-404
+
+- [x] **Task 11.2.1:** Bổ sung biến môi trường `VITE_SITE_URL` vào [.env.example](file:///Users/tanthanh/Documents/Project/sulleybanhoa/.env.example) và khởi tạo file hằng số SEO trung tâm [src/lib/constants/seo.constant.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/lib/constants/seo.constant.ts) (lưu `SITE_URL`, tên thương hiệu chuẩn, ảnh OG mặc định URL tuyệt đối, thông tin NAP mới nhất: `171bis Trần Huy Liệu, Phú Nhuận, TPHCM` | Hotline: `034 908 1629` | Email: `dotanthanhvlog@gmail.com` | Zalo: `https://zalo.me/0349081629` | Giờ mở cửa: `08:00 - 21:00 hàng ngày` và mạng xã hội chính thức); đồng bộ lại giá trị fallback mặc định còn chứa địa chỉ/email cũ trong [src/services/storeSettingService.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/services/storeSettingService.ts), [src/pages/contact/ContactPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/contact/ContactPage.tsx), [src/pages/setting/components/StoreConfigPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/setting/components/StoreConfigPage.tsx) và hiển thị NAP chuẩn tại [src/components/shared/Footer.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/components/shared/Footer.tsx) để tránh lệch thông tin Local SEO trước khi dữ liệu Supabase tải xong.
+- [x] **Task 11.2.2:** Chuẩn hóa [index.html](file:///Users/tanthanh/Documents/Project/sulleybanhoa/index.html):
+  - Đổi `<html lang="en">` thành `<html lang="vi">`.
+  - Đưa bộ icon chuẩn (`favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`) và ảnh `og-default.jpg` (`1200x630`) vào thư mục `public/`, khắc phục lỗi đường dẫn `/src/assets/img/header/logo.png` bị 404 sau khi build production.
+  - Bổ sung thẻ `<link rel="preconnect">` và `<link rel="dns-prefetch">` tới domain Supabase Storage để rút ngắn thời gian tải ảnh sản phẩm.
+- [x] **Task 11.2.3:** Nâng cấp component [src/components/shared/SEO.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/components/shared/SEO.tsx) và khai báo interface trong [src/types/seo.d.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/types/seo.d.ts):
+  - Tự động gắn `<link rel="canonical" href="..." />` chuẩn hóa theo `SITE_URL + pathname` (loại bỏ các query tracking như `?utm_source=...`, `?fbclid=...`, `?zarsrc=...`).
+  - Hỗ trợ prop `noindex?: boolean` sinh `<meta name="robots" content="noindex, nofollow" />` và áp dụng cho `/login`, `/admin/*`, [src/pages/error/NotFoundPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/error/NotFoundPage.tsx) cùng trạng thái _"Không tìm thấy sản phẩm"_ trong [src/pages/shop/ProductDetailPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/shop/ProductDetailPage.tsx) (ngăn chặn lỗi Soft-404 trên Google Search Console).
+  - Chuẩn hóa URL tuyệt đối cho `og:image` & `twitter:image`, thêm `og:locale="vi_VN"`, và hỗ trợ prop `jsonLd` để nhúng mảng đối tượng `<script type="application/ld+json">`.
+
+---
+
+### 11.3 Tích hợp Dữ liệu có Cấu trúc Schema.org (JSON-LD Rich Snippets)
+
+- [x] **Task 11.3.1:** Xây dựng bộ hàm tạo JSON-LD chuẩn Google tại [src/lib/utils/schema-org.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/lib/utils/schema-org.ts):
+  - `buildFloristSchema(contact)`: Schema `Florist` (kế thừa `LocalBusiness`) khai báo Tên tiệm, Địa chỉ (`171bis Trần Huy Liệu, Phú Nhuận, TPHCM`), Email (`dotanthanhvlog@gmail.com`), SĐT (`+84349081629`), Zalo (`https://zalo.me/0349081629`), Giờ mở cửa `Mo-Su 08:00-21:00` (`08:00 - 21:00 hàng ngày`), tự trích xuất tọa độ `GeoCoordinates` từ `contact.mapIframeUrl` (fallback tọa độ Trần Huy Liệu, Phú Nhuận), `priceRange`, khu vực giao hàng Phú Nhuận & toàn TP.HCM và liên kết `sameAs` (Instagram, Facebook).
+  - `buildProductSchema(product, categoryName, canonicalUrl)`: Schema `Product` kèm `Offer` (`priceCurrency: 'VND'`, `price`, `availability: 'https://schema.org/InStock'`, `seller`, danh sách hình ảnh) giúp hiển thị giá tiền trực tiếp trên kết quả tìm kiếm Google.
+  - `buildBreadcrumbSchema(items)` (`BreadcrumbList`) và `buildFaqSchema(items)` (`FAQPage`).
+- [x] **Task 11.3.2:** Tích hợp JSON-LD vào từng trang công khai:
+  - Trang chủ ([src/pages/landing/LandingPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/landing/LandingPage.tsx)) & Liên hệ ([src/pages/contact/ContactPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/contact/ContactPage.tsx)): `Florist` + `WebSite`.
+  - Chi tiết sản phẩm ([src/pages/shop/ProductDetailPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/shop/ProductDetailPage.tsx)): `Product` + `BreadcrumbList`.
+
+---
+
+### 11.4 Hạ tầng Lập chỉ mục (`robots.txt`, Dynamic `sitemap.xml` & Bot Pre-rendering)
+
+- [x] **Task 11.4.1:** Tạo file `public/robots.txt` cho phép thu thập toàn bộ trang công khai (`Allow: /`), chặn khu vực nội bộ (`Disallow: /admin`, `Disallow: /login`) và trỏ đường dẫn `Sitemap: <SITE_URL>/sitemap.xml`.
+- [x] **Task 11.4.2:** Xây dựng Vercel Serverless Function `api/sitemap.ts` kết hợp cấu hình rewrite `/sitemap.xml` → `/api/sitemap` trong [vercel.json](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vercel.json): tự động đọc danh sách sản phẩm đang hiển thị, danh mục và dịp tặng từ Supabase REST API để trả về XML Sitemap luôn mới nhất (kèm header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`).
+- [x] **Task 11.4.3:** Xây dựng Vercel Serverless/Edge Handler `api/bot-meta.ts` kết hợp điều hướng theo `User-Agent` (Googlebot, Bingbot, Zalo, `facebookexternalhit`, TelegramBot) trong [vercel.json](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vercel.json): khi bot truy cập `/product/:slug` hoặc các trang công khai, trả về ngay HTML chứa đầy đủ `<title>`, `<meta name="description">`, `<meta property="og:*">`, `<link rel="canonical">`, JSON-LD và tóm tắt nội dung ngữ nghĩa từ Supabase — giải quyết dứt điểm lỗi mất ảnh/tiêu đề khi gửi link qua Zalo/Facebook mà vẫn giữ nguyên trải nghiệm SPA mượt mà cho người dùng.
+
+---
+
+### 11.5 Kiểm thử & Nghiệm thu Pha 11
+
+- [x] **Task 11.5.1:** Chạy `node --test api/_seo.test.ts` (7/7 pass), `pnpm build` (0 lỗi, `index` app bundle giảm từ `1.8 MB` xuống `306.84 kB`, không preload chunk Admin, ảnh `hero-bg` giảm `464 kB → 29.56 kB`), `pnpm lint` (0 lỗi), xác minh `api/sitemap.ts` & `api/bot-meta.ts` đọc dữ liệu thực từ Supabase (read-only). _(Lưu ý sau khi deploy lên Vercel: cấu hình env `VITE_SITE_URL` và chạy thêm Google Rich Results Test, Zalo Link Preview & Lighthouse trực tiếp trên domain production)._
+
+---
+
+## 🟡 PHA 12: Kiến trúc URL SEO Silo, Landing Page Danh mục/Dịp tặng & Tối ưu On-Page
+
+> **Mục tiêu:** Mở khóa khả năng xếp hạng cho hàng chục nhóm từ khóa có ý định mua hàng cao (Transactional Keywords) như _"tiệm hoa tươi Phú Nhuận"_, _"bó hoa Hàn Quốc Phú Nhuận TP.HCM"_, _"hoa sinh nhật đẹp TP.HCM"_, _"giỏ hoa khai trương tinh tế"_, _"bó hoa tulip"_ bằng cách chuyển bộ lọc từ `useState` nội bộ sang các URL tĩnh độc lập có nội dung chuẩn SEO và mạng lưới liên kết nội bộ chặt chẽ.
+
+### 12.1 Tối ưu Từ khóa Mục tiêu trên các Trang Cốt lõi (Keyword Mapping)
+
+- [ ] **Task 12.1.1:** Chuẩn hóa công thức `<title>`, `<meta name="description">` và thẻ `<h1>` giàu từ khóa tìm kiếm thực tế (nhưng vẫn giữ văn phong tinh tế của thương hiệu) cho [src/pages/landing/LandingPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/landing/LandingPage.tsx), [src/pages/shop/ShopPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/shop/ShopPage.tsx), [src/pages/about/AboutPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/about/AboutPage.tsx) và [src/pages/contact/ContactPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/contact/ContactPage.tsx) (khắc phục việc đặt `title="Trang chủ"` chung chung).
+
+---
+
+### 12.2 Mở rộng Cấu trúc URL Tĩnh cho Danh mục, Dịp tặng & Loại hoa (SEO Silo)
+
+- [ ] **Task 12.2.1:** Mở rộng tiện ích [src/lib/utils/slug.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/lib/utils/slug.ts) bổ sung hàm tạo đường dẫn chuẩn cho Danh mục (`/danh-muc/:categorySlug`), Dịp tặng (`/dip-tang/:occasionSlug`) và Loại hoa (`/loai-hoa/:flowerSlug`).
+- [ ] **Task 12.2.2:** Đăng ký các route công khai mới trong [src/app/router/routes.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/app/router/routes.tsx) (`/danh-muc/:categorySlug`, `/dip-tang/:occasionSlug`, `/loai-hoa/:flowerSlug`) và cập nhật `api/sitemap.ts` + `api/bot-meta.ts` để tự động lập chỉ mục toàn bộ các trang phân loại này.
+- [ ] **Task 12.2.3:** Nâng cấp [src/pages/shop/ShopPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/shop/ShopPage.tsx) đồng bộ trạng thái lọc với URL route & query params:
+  - Khi truy cập từng URL phân loại (VD `/dip-tang/hoa-sinh-nhat`), tự động render thẻ `<h1>`, `<title>`, `description` riêng biệt, đoạn giới thiệu ngắn 150–300 từ ở cuối trang và khối câu hỏi thường gặp (`FAQPage` schema) phù hợp với chủ đề đó.
+
+---
+
+### 12.3 Tối ưu On-Page Chi tiết Sản phẩm, Internal Linking & Trang Chính sách (E-E-A-T)
+
+- [ ] **Task 12.3.1:** Tối ưu On-Page và Liên kết nội bộ trên [src/pages/shop/ProductDetailPage.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/pages/shop/ProductDetailPage.tsx):
+  - Hiển thị thanh Breadcrumb chuẩn SEO (`Trang chủ > Cửa hàng > [Danh mục] > [Tên mẫu hoa]`).
+  - Chuyển các thẻ _Danh mục_, _Thành phần hoa_ (`flowerType`) và _Dịp tặng_ (`occasion`) từ `<span>` tĩnh sang `<Link>` điều hướng tới đúng URL `/danh-muc/...`, `/loai-hoa/...`, `/dip-tang/...`.
+  - Chuẩn hóa thuộc tính `alt` giàu ngữ cảnh cho ảnh chính và toàn bộ ảnh thumbnail thư viện (VD: `"{Tên sản phẩm} - {Danh mục} thiết kế Hàn Quốc tại Sulley Phú Nhuận TP.HCM - Ảnh {i}"`).
+- [ ] **Task 12.3.2:** Cập nhật liên kết điều hướng tại [src/components/shared/Footer.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/components/shared/Footer.tsx) và [src/components/landing/OccasionShowcase.tsx](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/components/landing/OccasionShowcase.tsx) trỏ thẳng vào từng URL danh mục/dịp tặng thay vì trỏ chung về `/shop`.
+- [ ] **Task 12.3.3:** Xây dựng trang thông tin chính sách công khai (`/chinh-sach-giao-hoa` & `/chinh-sach-bao-mat`) thay thế cho các link `#privacy` / `#terms` rỗng ở Footer, làm rõ cam kết giao nhanh 2H nội thành TP.HCM, duyệt ảnh trước khi giao và bảo đảm độ tươi 3–5 ngày nhằm tăng điểm uy tín E-E-A-T với Google.
+- [ ] **Task 12.3.4 _(Tùy chọn mở rộng DB — chờ xác nhận người dùng trước khi chạy SQL)_:** Tạo migration non-destructive bổ sung các cột tùy chọn `seo_title`, `seo_description`, `image_alt` vào bảng `products` và `seo_description` vào `categories` / `occasions`, tích hợp ô nhập vào Admin Portal (`/admin/products`, `/admin/categories`).
+
+---
+
+## 🟡 PHA 13: Xây dựng Content Hub / Cẩm nang Hoa Tươi (`/cam-nang`) Mở rộng Phễu Traffic
+
+> **Mục tiêu:** Thu hút lượng lớn người dùng tìm kiếm thông tin trước khi mua hoa (_ý nghĩa loài hoa, gợi ý chọn hoa sinh nhật/khai trương, lời chúc viết thiệp, cách giữ hoa tươi lâu_) và điều hướng trực tiếp sang đặt mẫu hoa của Sulley.
+>
+> **Lưu ý an toàn Database (`AGENTS.md`):** Mọi bước tạo bảng mới trên Supabase chỉ sử dụng câu lệnh `CREATE TABLE` non-destructive và bắt buộc xin xác nhận của người dùng trước khi thực thi lên production.
+
+### 13.1 Hạ tầng Database, Types & Service Layer cho Cẩm nang
+
+- [ ] **Task 13.1.1:** Tạo file Migration SQL `supabase/migrations/08_create_blog_posts_table.sql` _(chờ xác nhận người dùng trước khi thực thi)_ khởi tạo bảng `public.blog_posts` (`id`, `title`, `slug UNIQUE`, `excerpt`, `content`, `cover_image_url`, `topic`, `related_product_ids UUID[]`, `seo_title`, `seo_description`, `is_published`, `published_at`, `created_at`, `updated_at`) kèm RLS policies (`SELECT` công khai cho bài `is_published = true`, quyền quản trị cho `administrator` / `sales`).
+- [ ] **Task 13.1.2:** Tạo interface `IBlogPost` trong `src/types/blog.d.ts`, service `src/services/blogService.ts` và custom hooks `src/hooks/useBlogPosts.ts` theo đúng chuẩn kiến trúc Service → Hook → UI của `AGENTS.md`.
+
+---
+
+### 13.2 Giao diện Cẩm nang Công khai (`/cam-nang`) & Quản trị Bài viết (`/admin/blog`)
+
+- [ ] **Task 13.2.1:** Xây dựng trang danh sách bài viết `/cam-nang` (`src/pages/blog/BlogListPage.tsx`) và trang chi tiết bài viết `/cam-nang/:slug` (`src/pages/blog/BlogDetailPage.tsx`) đồng bộ ngôn ngữ thiết kế Hàn Quốc của tiệm:
+  - Tích hợp JSON-LD Schema `Article` + `BreadcrumbList`, mục lục bài viết tự động (Table of Contents) và nút tư vấn nhanh Zalo.
+  - Tự động hiển thị khối **"Mẫu hoa gợi ý phù hợp"** (`<ProductCard />` lấy từ `related_product_ids`) ngay trong bài viết để tối ưu tỷ lệ chuyển đổi từ người đọc thành người mua.
+- [ ] **Task 13.2.2:** Xây dựng trang quản lý bài viết `/admin/blog` (`BlogListPage` & `BlogFormDialog` hỗ trợ upload ảnh bìa lên Supabase Storage, xem trước SEO snippet, chọn sản phẩm gợi ý liên quan) và tự động bổ sung URL `/cam-nang/:slug` vào `api/sitemap.ts`.
+
+---
+
+### 13.3 Triển khai Cụm Nội dung Trụ cột (Topic Clusters)
+
+- [ ] **Task 13.3.1:** Biên tập và xuất bản 12–15 bài viết chuẩn SEO đầu tiên phủ 3 nhóm từ khóa phễu trên:
+  - **Nhóm Tư vấn chọn hoa theo dịp:** Cách chọn bó hoa sinh nhật tặng bạn gái/mẹ/đồng nghiệp tinh tế; Gợi ý giỏ/kệ hoa chúc mừng khai trương tone Hàn sang trọng; Chọn hoa kỷ niệm ngày cưới & tốt nghiệp.
+  - **Nhóm Ý nghĩa loài hoa:** Ý nghĩa hoa Tulip theo màu sắc, hoa Mẫu đơn (Peony), Mao lương (Ranunculus), Cẩm tú cầu, Hồng Ohara.
+  - **Nhóm Chăm sóc & Quà tặng:** Bí quyết giữ hoa tươi 5–7 ngày trong thời tiết TP.HCM; Tổng hợp lời chúc viết thiệp sinh nhật, khai trương, kỷ niệm ngắn gọn tinh tế.
+
+---
+
+## 🟡 PHA 14: Đo lường Chuyển đổi (GA4 + GSC), Local SEO Google Maps & Tăng trưởng Uy tín Thương hiệu
+
+> **Mục tiêu:** Đưa tiệm hoa vào **Top 3 Google Maps (Local Pack)** tại Phú Nhuận & khu vực trung tâm TP.HCM (Quận 3, Quận 1, Bình Thạnh, Tân Bình) cho các truy vấn cần đặt hoa gấp, đồng thời thiết lập hệ thống đo lường chính xác từ khóa/trang nào tạo ra lượt nhắn Zalo và cuộc gọi đặt hàng thực tế.
+
+### 14.1 Đo lường Hiệu quả SEO & Sự kiện Chuyển đổi (Google Search Console + GA4)
+
+- [ ] **Task 14.1.1:** Khai báo biến `VITE_GA_MEASUREMENT_ID`, tích hợp Google Analytics 4 không chặn luồng tải chính (`async`) và xác minh quyền sở hữu tên miền trên **Google Search Console (GSC)**, gửi `sitemap.xml` để kích hoạt thu thập dữ liệu ưu tiên.
+- [ ] **Task 14.1.2:** Xây dựng tiện ích tracking [src/lib/utils/analytics.ts](file:///Users/tanthanh/Documents/Project/sulleybanhoa/src/lib/utils/analytics.ts) và gắn theo dõi các hành vi chuyển đổi cốt lõi trên Storefront:
+  - `click_zalo_consult`: Bấm nút _Tư vấn qua Zalo_ (ghi nhận `product_slug`, `product_name`, `price`, `source_page`).
+  - `click_phone_call`: Bấm gọi Hotline.
+  - `view_item`: Xem trang chi tiết sản phẩm.
+
+---
+
+### 14.2 Chiến lược Local SEO (Đánh chiếm Top 3 Google Maps Phú Nhuận & khu vực trung tâm TP.HCM)
+
+- [ ] **Task 14.2.1:** Tối ưu toàn diện hồ sơ **Google Business Profile ("Tiệm Hoa Trên Mây - Sulley Floral Studio")**:
+  - Đồng bộ tuyệt đối thông tin **NAP** (Tên thương hiệu, Địa chỉ `171bis Trần Huy Liệu, Phú Nhuận, TPHCM`, SĐT `034 908 1629`, Email `dotanthanhvlog@gmail.com`, Zalo `https://zalo.me/0349081629`, Giờ mở cửa `08:00 - 21:00 hàng ngày`) khớp 100% với Website và Schema `Florist`.
+  - Cập nhật danh mục sản phẩm có giá trên Google Maps kèm liên kết gắn UTM (`?utm_source=google_maps&utm_medium=organic`) trỏ thẳng về `/product/:slug`.
+- [ ] **Task 14.2.2:** Chuẩn hóa quy trình tích lũy đánh giá 5 sao có ảnh thật: tận dụng quy trình _"Chụp ảnh duyệt trước khi ship"_ sẵn có — sau khi đơn hàng hoàn tất (`DELIVERED`), gửi tin nhắn cảm ơn kèm ảnh thực tế bó hoa và đường dẫn đánh giá nhanh trên Google Maps.
+
+---
+
+### 14.3 Đồng bộ Tín hiệu Thực thể Thương hiệu (Brand Entity & Off-Page)
+
+- [ ] **Task 14.3.1:** Đồng bộ mô tả thương hiệu, địa chỉ `171bis Trần Huy Liệu, Phú Nhuận, TPHCM`, email `dotanthanhvlog@gmail.com`, hotline `034 908 1629` và link Website chính thức trên toàn bộ kênh mạng xã hội (`Instagram @sulleybanhoa`, Facebook Fanpage, TikTok, Zalo `https://zalo.me/0349081629`) để củng cố tín hiệu thực thể (Entity Trust) cho thuật toán xếp hạng của Google.
+- [ ] **Task 14.3.2:** Thiết lập lịch rà soát GSC định kỳ 2 tuần/lần (theo dõi Impressions, CTR, từ khóa trang 2 có tiềm năng đẩy lên Top 3–5 và chỉ số Core Web Vitals thực tế) để tối ưu tiêu đề và mở rộng nội dung kịp thời.

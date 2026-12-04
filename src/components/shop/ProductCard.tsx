@@ -81,7 +81,10 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           <img
             src={product.imageUrl}
             alt={product.name}
+            width={600}
+            height={800}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-108"
           />
         </Link>

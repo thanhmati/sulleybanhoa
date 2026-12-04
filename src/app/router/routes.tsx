@@ -1,16 +1,9 @@
 import { lazy } from 'react';
 import type { RouteObject } from 'react-router-dom';
-import NotFoundPage from '../../pages/error/NotFoundPage';
 import ErrorBoundary from '../../pages/error/ErrorBoundary';
 import { ThemeProvider } from '@/components/theme-provider';
-import OrderListPage from '@/pages/order/OrderListPage';
-import DashboardPage from '@/pages/dashboard/DashboardPage';
-import LoginPage from '@/pages/login/LoginPage';
 import { Toaster } from '@/components/ui/sonner';
 import { AuthGuard } from '@/lib/guards/AuthGuard';
-import UserListPage from '@/pages/user/UserListPage';
-import { OrderDetailPage } from '@/pages/order/components/OrderDetailPage';
-import FinanceTransactionListPage from '@/pages/finance-transaction/FinanceTransactionPage';
 import LandingPage from '@/pages/landing/LandingPage';
 import ShopPage from '@/pages/shop/ShopPage';
 import ProductDetailPage from '@/pages/shop/ProductDetailPage';
@@ -18,7 +11,20 @@ import AboutPage from '@/pages/about/AboutPage';
 import ContactPage from '@/pages/contact/ContactPage';
 import MainLayout from '../layout/MainLayout';
 
+const NotFoundPage = lazy(() => import('../../pages/error/NotFoundPage'));
+const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
 const AdminLayout = lazy(() => import('../layout/AdminLayout'));
+const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
+const OrderListPage = lazy(() => import('@/pages/order/OrderListPage'));
+const OrderDetailPage = lazy(() =>
+  import('@/pages/order/components/OrderDetailPage').then((module) => ({
+    default: module.OrderDetailPage,
+  })),
+);
+const UserListPage = lazy(() => import('@/pages/user/UserListPage'));
+const FinanceTransactionListPage = lazy(
+  () => import('@/pages/finance-transaction/FinanceTransactionPage'),
+);
 const SettingPage = lazy(() => import('../../pages/setting/SettingPage'));
 const ProductListPage = lazy(() => import('../../pages/product/ProductListPage'));
 const StoreConfigPage = lazy(() => import('../../pages/setting/components/StoreConfigPage'));

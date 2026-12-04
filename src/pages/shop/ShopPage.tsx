@@ -23,6 +23,7 @@ import { ProductQuickViewModal } from '@/components/shop/ProductQuickViewModal';
 import { SEO } from '@/components/shared/SEO';
 import { Product } from '@/types/product';
 import { formatCurrency } from '@/lib/utils/formatters';
+import { buildBreadcrumbSchema } from '@/lib/utils/schema-org';
 
 export default function ShopPage() {
   const { data: rawProducts = [] } = useProductsQuery();
@@ -142,9 +143,14 @@ export default function ShopPage() {
   return (
     <>
       <SEO
-        title={shopHero.title || 'Cửa Hàng Hoa Tươi'}
+        title={shopHero.title || 'Bộ Sưu Tập Hoa Tươi Hàn Quốc'}
         description={shopHero.subtitle || ''}
         image={shopHero.bannerImageUrl || undefined}
+        canonicalPath="/shop"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Trang chủ', path: '/' },
+          { name: 'Cửa hàng', path: '/shop' },
+        ])}
       />
       <div className="relative overflow-hidden bg-dot-pattern min-h-screen pb-20">
         {/* Background Ambient Glows */}
@@ -188,6 +194,10 @@ export default function ShopPage() {
                 <img
                   src={shopHero.bannerImageUrl}
                   alt={shopHero.title || 'Banner Cửa Hàng'}
+                  width={1260}
+                  height={360}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

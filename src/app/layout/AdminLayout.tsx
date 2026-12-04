@@ -1,5 +1,7 @@
+import { Fragment, Suspense } from 'react';
 import { AppSidebar } from '@/components/app-sidebar';
 import { ModeToggle } from '@/components/mode-toggle';
+import { SEO } from '@/components/shared/SEO';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -30,6 +32,7 @@ export default function AdminLayout() {
 
   return (
     <SidebarProvider>
+      <SEO title="Quản trị hệ thống" noindex />
       <AppSidebar />
       <SidebarInset>
         {/* Header */}
@@ -40,20 +43,18 @@ export default function AdminLayout() {
             <Breadcrumb>
               <BreadcrumbList>
                 {crumbs.map((c, i) => (
-                  <>
-                    <BreadcrumbItem key={c.pathname} className="hidden md:block">
+                  <Fragment key={c.pathname}>
+                    <BreadcrumbItem className="hidden md:block">
                       {i < crumbs.length - 1 ? (
-                        <>
-                          <BreadcrumbLink>
-                            <Link to={c.pathname}>{c.label}</Link>
-                          </BreadcrumbLink>
-                        </>
+                        <BreadcrumbLink asChild>
+                          <Link to={c.pathname}>{c.label}</Link>
+                        </BreadcrumbLink>
                       ) : (
                         <BreadcrumbPage>{c.label}</BreadcrumbPage>
                       )}
                     </BreadcrumbItem>
                     {i < crumbs.length - 1 && <BreadcrumbSeparator className="hidden md:block" />}
-                  </>
+                  </Fragment>
                 ))}
               </BreadcrumbList>
             </Breadcrumb>
@@ -66,7 +67,13 @@ export default function AdminLayout() {
         {/* Content Wrapper */}
         <main className="flex-1 min-w-0 w-full">
           <div className="mx-auto w-full min-w-0">
-            <Outlet />
+            <Suspense
+              fallback={
+                <div className="p-8 text-center text-sm text-muted-foreground">Đang tải...</div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </SidebarInset>

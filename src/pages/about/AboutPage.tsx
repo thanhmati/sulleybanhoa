@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import heroBg from '@/assets/hero-bg.png';
-import product1 from '@/assets/product-1.png';
+import heroBg from '@/assets/hero-bg.webp';
+import product1 from '@/assets/product-1.webp';
 import { ArrowUpRight, Heart, ShieldCheck, Flower2 } from 'lucide-react';
 import { SEO } from '@/components/shared/SEO';
 import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
 import { renderFormattedTitle } from '@/lib/utils/renderTitle';
+import { buildBreadcrumbSchema } from '@/lib/utils/schema-org';
 
 export default function AboutPage() {
   const { data: settings } = useStoreSettingsQuery();
@@ -15,8 +16,13 @@ export default function AboutPage() {
     <>
       <SEO
         title="Về chúng tôi"
-        description="Câu chuyện của Sulleybanhoa - Nơi kết nối cảm xúc qua những thiết kế hoa phong cách Hàn Quốc tối giản và tinh tế."
+        description="Câu chuyện của Sulley Floral Studio - Tiệm hoa trên mây tại Phú Nhuận, TP.HCM với những thiết kế hoa tươi phong cách Hàn Quốc tối giản và tinh tế."
         image={aboutConfig?.storyImageUrl || undefined}
+        canonicalPath="/about"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Trang chủ', path: '/' },
+          { name: 'Về chúng tôi', path: '/about' },
+        ])}
       />
 
       {/* Hero Section */}
@@ -50,7 +56,11 @@ export default function AboutPage() {
                 <div className="rounded-[calc(2.5rem-0.625rem)] overflow-hidden aspect-[4/3] bg-cream">
                   <img
                     src={aboutConfig?.storyImageUrl || heroBg}
-                    alt="Về Sulley"
+                    alt="Câu chuyện thương hiệu Sulley Floral Studio"
+                    width={800}
+                    height={600}
+                    fetchPriority="high"
+                    decoding="sync"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -130,7 +140,11 @@ export default function AboutPage() {
                 <div className="rounded-[calc(2.5rem-0.625rem)] overflow-hidden aspect-square">
                   <img
                     src={aboutConfig?.teamImageUrl || product1}
-                    alt="Nghệ nhân Sulley"
+                    alt="Đội ngũ nghệ nhân cắm hoa Sulley Floral Studio"
+                    width={600}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

@@ -24,4 +24,10 @@ export default tseslint.config([
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    files: ['api/**/*.ts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ]);

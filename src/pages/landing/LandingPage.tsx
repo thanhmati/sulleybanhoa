@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowUpRight, Heart, Truck, Clock, Flower2, ShieldCheck } from 'lucide-react';
-import heroBg from '@/assets/hero-bg.png';
+import heroBg from '@/assets/hero-bg.webp';
 import { useProductsQuery } from '@/hooks/useProducts';
 import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
 import { Link } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { SEO } from '@/components/shared/SEO';
 import { OccasionShowcase } from '@/components/landing/OccasionShowcase';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { renderHeroTitle } from '@/lib/utils/renderTitle';
+import { buildFloristSchema, buildWebSiteSchema } from '@/lib/utils/schema-org';
 import type { LandingPillarItem } from '@/types/store-setting';
 
 export default function LandingPage() {
@@ -67,9 +68,11 @@ export default function LandingPage() {
   return (
     <>
       <SEO
-        title="Trang chủ"
-        description="Sulley Floral Studio - Tiệm hoa trên mây, mang đến những thiết kế hoa tươi tinh tế phong cách Hàn Quốc."
+        title="Sulley Floral Studio - Tiệm Hoa Tươi Hàn Quốc Phú Nhuận, TP.HCM"
+        description="Sulley Floral Studio - Tiệm hoa trên mây tại 171bis Trần Huy Liệu, Phú Nhuận, TP.HCM. Thiết kế hoa tươi phong cách Hàn Quốc tinh tế, giao nhanh 2H nội thành."
         image={hero?.heroImageUrl || undefined}
+        canonicalPath="/"
+        jsonLd={[buildWebSiteSchema(), buildFloristSchema(settings?.store_contact)]}
       />
 
       {/* Hero Section with Interactive Parallax Mouse Motion */}
@@ -156,7 +159,11 @@ export default function LandingPage() {
                 <div className="rounded-[calc(2.5rem-0.75rem)] overflow-hidden aspect-[4/5] relative bg-cream">
                   <img
                     src={hero?.heroImageUrl || heroBg}
-                    alt="Hoa tươi Hàn Quốc Sulley"
+                    alt="Hoa tươi Hàn Quốc Sulley Floral Studio Phú Nhuận"
+                    width={800}
+                    height={1000}
+                    fetchPriority="high"
+                    decoding="sync"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
@@ -216,7 +223,11 @@ export default function LandingPage() {
               <div className="rounded-[calc(2.5rem-0.625rem)] overflow-hidden aspect-[4/3]">
                 <img
                   src={philosophy?.mainImageUrl || products[1]?.imageUrl || heroBg}
-                  alt="Triết lý hoa"
+                  alt="Triết lý nghệ thuật cắm hoa Hàn Quốc tại Sulley"
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                 />
               </div>
@@ -225,7 +236,11 @@ export default function LandingPage() {
               <div className="rounded-[calc(2rem-0.5rem)] overflow-hidden aspect-square">
                 <img
                   src={philosophy?.secondaryImageUrl || heroBg}
-                  alt="Trang trí hoa"
+                  alt="Thiết kế hoa tối giản tinh tế Sulley"
+                  width={520}
+                  height={520}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

@@ -1,51 +1,74 @@
 import { Helmet } from 'react-helmet-async';
-
-interface SEOProps {
-  title: string;
-  description?: string;
-  name?: string;
-  type?: string;
-  image?: string;
-  url?: string;
-}
+import { useLocation } from 'react-router-dom';
+import {
+  DEFAULT_OG_IMAGE_PATH,
+  DEFAULT_SEO_DESCRIPTION,
+  STORE_NAP,
+  buildCanonicalUrl,
+  getSiteUrl,
+  toAbsoluteUrl,
+} from '@/lib/constants/seo.constant';
+import type { ISEOProps } from '@/types/seo';
 
 export const SEO = ({
   title,
   description,
-  name = 'Sulley Floral Studio',
+  name = STORE_NAP.brandName,
   type = 'website',
   image,
   url,
-}: SEOProps) => {
-  const siteTitle = `${title} | Sulley Floral Studio - Tiệm hoa trên mây`;
-  const defaultDescription =
-    'Tiệm hoa trên mây - Cung cấp hoa tươi, quà tặng và thiết kế hoa nghệ thuật.';
-  const metaDescription = description || defaultDescription;
+  canonicalPath,
+  noindex = false,
+  jsonLd,
+}: ISEOProps) => {
+  const location = useLocation();
+  const siteUrl = getSiteUrl();
 
-  // Use a default OG image if none provided (could be added to assets later)
-  const metaImage = image || '/src/assets/hero-bg.png';
-  const metaUrl = url || window.location.href;
+  const siteTitle = title.includes(STORE_NAP.brandName)
+    ? title
+    : `${title} | ${STORE_NAP.vietnameseName}`;
+  const metaDescription = description?.trim() || DEFAULT_SEO_DESCRIPTION;
+  const metaImage = toAbsoluteUrl(image || DEFAULT_OG_IMAGE_PATH, siteUrl);
+  const canonicalUrl = url
+    ? toAbsoluteUrl(url, siteUrl)
+    : buildCanonicalUrl(canonicalPath ?? location.pathname, siteUrl);
+
+  const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
   return (
     <Helmet>
-      {/* Standard metadata tags */}
+      <html lang="vi" />
       <title>{siteTitle}</title>
       <meta name="description" content={metaDescription} />
 
-      {/* Facebook tags */}
+      {noindex ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <link rel="canonical" href={canonicalUrl} />
+      )}
+
+      {/* Open Graph / Facebook / Zalo */}
+      <meta property="og:locale" content="vi_VN" />
       <meta property="og:type" content={type} />
-      <meta property="og:title" content={title} />
+      <meta property="og:title" content={siteTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:image" content={metaImage} />
-      <meta property="og:url" content={metaUrl} />
+      <meta property="og:url" content={canonicalUrl} />
       <meta property="og:site_name" content={name} />
 
-      {/* Twitter tags */}
+      {/* Twitter / X */}
       <meta name="twitter:creator" content={name} />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
+      <meta name="twitter:title" content={siteTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={metaImage} />
+
+      {/* Structured Data JSON-LD */}
+      {jsonLdList.map((schema, index) => (
+        <script key={index} type="application/ld+json">
+          {JSON.stringify(schema)}
+        </script>
+      ))}
     </Helmet>
   );
 };
