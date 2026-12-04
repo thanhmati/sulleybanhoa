@@ -332,45 +332,53 @@ export default function ShopPage() {
                 </span>
               )}
 
-              {filters.flowerType.map((type) => (
-                <span
-                  key={type}
-                  className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-white border border-border text-charcoal font-medium"
-                >
-                  Hoa: {type}
-                  <button
-                    onClick={() =>
-                      setFilters({
-                        ...filters,
-                        flowerType: filters.flowerType.filter((t) => t !== type),
-                      })
-                    }
-                    className="hover:text-red-500"
+              {filters.flowerType.map((type) => {
+                const flowerName =
+                  dbFlowerTypes.find((ft) => ft.id === type || ft.name === type)?.name || type;
+                return (
+                  <span
+                    key={type}
+                    className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-white border border-border text-charcoal font-medium"
                   >
-                    <X size={12} />
-                  </button>
-                </span>
-              ))}
+                    Hoa: {flowerName}
+                    <button
+                      onClick={() =>
+                        setFilters({
+                          ...filters,
+                          flowerType: filters.flowerType.filter((t) => t !== type),
+                        })
+                      }
+                      className="hover:text-red-500"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                );
+              })}
 
-              {filters.occasion.map((occ) => (
-                <span
-                  key={occ}
-                  className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-secondary/40 border border-secondary-dark text-charcoal font-medium"
-                >
-                  Dịp: {occ}
-                  <button
-                    onClick={() =>
-                      setFilters({
-                        ...filters,
-                        occasion: filters.occasion.filter((o) => o !== occ),
-                      })
-                    }
-                    className="hover:text-red-500"
+              {filters.occasion.map((occ) => {
+                const occasionName =
+                  dbOccasions.find((o) => o.id === occ || o.name === occ)?.name || occ;
+                return (
+                  <span
+                    key={occ}
+                    className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-secondary/40 border border-secondary-dark text-charcoal font-medium"
                   >
-                    <X size={12} />
-                  </button>
-                </span>
-              ))}
+                    Dịp: {occasionName}
+                    <button
+                      onClick={() =>
+                        setFilters({
+                          ...filters,
+                          occasion: filters.occasion.filter((o) => o !== occ),
+                        })
+                      }
+                      className="hover:text-red-500"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                );
+              })}
 
               <Button
                 variant="ghost"

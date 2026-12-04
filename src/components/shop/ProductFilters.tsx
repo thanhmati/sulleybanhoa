@@ -1,6 +1,8 @@
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Slider } from '../ui/slider';
-import { RotateCcw, Filter, Check, Tag } from 'lucide-react';
+import { RotateCcw, Filter, Check, Tag, Search, X, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
@@ -10,6 +12,7 @@ import {
 import { formatCurrency } from '@/lib/utils/formatters';
 import { useFlowerTypesQuery } from '@/hooks/useFlowerTypes';
 import { useOccasionsQuery } from '@/hooks/useOccasions';
+import { useProductsQuery } from '@/hooks/useProducts';
 
 interface ProductFiltersProps {
   filters: {
@@ -21,6 +24,8 @@ interface ProductFiltersProps {
   maxPrice: number;
 }
 
+const DEFAULT_VISIBLE_FLOWER_TYPES = 8;
+
 const PRICE_PRESETS: { label: string; range: [number, number] }[] = [
   { label: '< 500k', range: [0, 500000] },
   { label: '500k - 1.5M', range: [500000, 1500000] },
@@ -31,6 +36,67 @@ const PRICE_PRESETS: { label: string; range: [number, number] }[] = [
 export default function ProductFilters({ filters, setFilters, maxPrice }: ProductFiltersProps) {
   const { data: dbFlowerTypes = [] } = useFlowerTypesQuery();
   const { data: dbOccasions = [] } = useOccasionsQuery();
+  const { data: products = [] } = useProductsQuery();
+
+  const [flowerSearch, setFlowerSearch] = useState('');
+  const [showAllFlowerTypes, setShowAllFlowerTypes] = useState(false);
+
+  const flowerTypeOptions = useMemo(() => {
+    const withCounts = dbFlowerTypes.map((ft) => {
+      const count = products.filter(
+        (p) => p.flowerType && (p.flowerType.includes(ft.id) || p.flowerType.includes(ft.name)),
+      ).length;
+      const isSelected = filters.flowerType.includes(ft.id) || filters.flowerType.includes(ft.name);
+      return { ...ft, count, isSelected };
+    });
+
+    const filtered = withCounts.filter((ft) => ft.count > 0 || ft.isSelected);
+    const listToUse = filtered.length > 0 ? filtered : withCounts;
+
+    return listToUse.sort((a, b) => {
+      if (a.isSelected !== b.isSelected) return a.isSelected ? -1 : 1;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+  }, [dbFlowerTypes, products, filters.flowerType]);
+
+  const searchedFlowerTypes = useMemo(() => {
+    const query = flowerSearch.trim().toLowerCase();
+    if (!query) return flowerTypeOptions;
+    return flowerTypeOptions.filter((ft) => ft.name.toLowerCase().includes(query));
+  }, [flowerTypeOptions, flowerSearch]);
+
+  const visibleFlowerTypes = useMemo(() => {
+    if (flowerSearch.trim() || showAllFlowerTypes) {
+      return searchedFlowerTypes;
+    }
+    const minCount = Math.max(
+      DEFAULT_VISIBLE_FLOWER_TYPES,
+      searchedFlowerTypes.filter((ft) => ft.isSelected).length,
+    );
+    return searchedFlowerTypes.slice(0, minCount);
+  }, [searchedFlowerTypes, flowerSearch, showAllFlowerTypes]);
+
+  const remainingFlowerCount = Math.max(0, searchedFlowerTypes.length - visibleFlowerTypes.length);
+
+  const occasionOptions = useMemo(() => {
+    const withCounts = dbOccasions.map((occ) => {
+      const count = products.filter(
+        (p) => p.occasion && (p.occasion.includes(occ.id) || p.occasion.includes(occ.name)),
+      ).length;
+      const isSelected = filters.occasion.includes(occ.id) || filters.occasion.includes(occ.name);
+      return { ...occ, count, isSelected };
+    });
+
+    const filtered = withCounts.filter((occ) => occ.count > 0 || occ.isSelected);
+    const listToUse = filtered.length > 0 ? filtered : withCounts;
+
+    return listToUse.sort((a, b) => {
+      if (a.isSelected !== b.isSelected) return a.isSelected ? -1 : 1;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+  }, [dbOccasions, products, filters.occasion]);
 
   const handleFlowerTypeToggle = (id: string) => {
     const next = filters.flowerType.includes(id)
@@ -39,11 +105,19 @@ export default function ProductFilters({ filters, setFilters, maxPrice }: Produc
     setFilters({ ...filters, flowerType: next });
   };
 
+  const clearFlowerTypes = () => {
+    setFilters({ ...filters, flowerType: [] });
+  };
+
   const handleOccasionToggle = (id: string) => {
     const next = filters.occasion.includes(id)
       ? filters.occasion.filter((o) => o !== id)
       : [...filters.occasion, id];
     setFilters({ ...filters, occasion: next });
+  };
+
+  const clearOccasions = () => {
+    setFilters({ ...filters, occasion: [] });
   };
 
   const handlePriceChange = (value: number[]) => {
@@ -161,36 +235,125 @@ export default function ProductFilters({ filters, setFilters, maxPrice }: Produc
             </AccordionContent>
           </AccordionItem>
 
-          {/* Flower Type Chips (Dynamic DB UUIDs) */}
+          {/* Flower Type Chips (Searchable, Popular-first & Collapsible) */}
           <AccordionItem
             value="type"
             className="border border-border/80 bg-white/90 rounded-2xl px-4 overflow-hidden"
           >
             <AccordionTrigger className="hover:no-underline py-3.5 text-sm font-semibold text-foreground">
-              Loại Hoa
+              <span className="flex items-center gap-2">
+                <span>Loại Hoa</span>
+                {filters.flowerType.length > 0 && (
+                  <span className="text-[10px] font-bold bg-primary text-charcoal px-1.5 py-0.5 rounded-full leading-none">
+                    {filters.flowerType.length}
+                  </span>
+                )}
+              </span>
             </AccordionTrigger>
-            <AccordionContent className="pt-0 pb-5">
-              <div className="flex flex-wrap gap-1.5">
-                {dbFlowerTypes.map((ft) => {
-                  const isSelected =
-                    filters.flowerType.includes(ft.id) || filters.flowerType.includes(ft.name);
-                  return (
+            <AccordionContent className="pt-0 pb-4 space-y-3">
+              {/* Quick Search */}
+              {flowerTypeOptions.length > DEFAULT_VISIBLE_FLOWER_TYPES && (
+                <div className="relative">
+                  <Search
+                    size={13}
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                  />
+                  <Input
+                    value={flowerSearch}
+                    onChange={(e) => setFlowerSearch(e.target.value)}
+                    placeholder="Tìm loại hoa..."
+                    className="h-8 pl-8 pr-7 text-xs rounded-xl bg-cream border-border/80 focus-visible:ring-1 focus-visible:ring-primary"
+                  />
+                  {flowerSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setFlowerSearch('')}
+                      aria-label="Xóa tìm kiếm loại hoa"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-foreground cursor-pointer"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Selected Flower Types Quick Clear Bar */}
+              {filters.flowerType.length > 0 && (
+                <div className="flex items-center justify-between text-[11px] px-1">
+                  <span className="text-muted-foreground">
+                    Đã chọn <strong className="text-foreground">{filters.flowerType.length}</strong>{' '}
+                    loại hoa
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearFlowerTypes}
+                    className="text-primary-dark hover:text-destructive font-semibold hover:underline cursor-pointer transition-colors"
+                  >
+                    Bỏ chọn tất cả
+                  </button>
+                </div>
+              )}
+
+              {/* Chips Container */}
+              {visibleFlowerTypes.length > 0 ? (
+                <div
+                  className={`flex flex-wrap gap-1.5 ${
+                    showAllFlowerTypes || flowerSearch.trim() ? 'max-h-56 overflow-y-auto pr-1' : ''
+                  }`}
+                >
+                  {visibleFlowerTypes.map((ft) => (
                     <button
                       key={ft.id}
                       type="button"
                       onClick={() => handleFlowerTypeToggle(ft.id)}
-                      className={`text-xs px-3 py-1.5 rounded-full border transition-all flex items-center gap-1 cursor-pointer font-medium ${
-                        isSelected
+                      className={`text-xs px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 cursor-pointer font-medium ${
+                        ft.isSelected
                           ? 'bg-primary text-charcoal border-primary-dark font-bold shadow-xs'
                           : 'bg-cream text-gray-600 border-gray-100 hover:border-primary/50 hover:bg-white'
                       }`}
                     >
-                      {isSelected && <Check size={11} />}
-                      {ft.name}
+                      {ft.isSelected && <Check size={11} className="shrink-0" />}
+                      <span>{ft.name}</span>
+                      {ft.count > 0 && (
+                        <span
+                          className={`text-[10px] tabular-nums ${
+                            ft.isSelected ? 'text-charcoal/80' : 'text-gray-400'
+                          }`}
+                        >
+                          ({ft.count})
+                        </span>
+                      )}
+                      {ft.isSelected && (
+                        <X size={11} className="shrink-0 ml-0.5 text-charcoal/70" />
+                      )}
                     </button>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground text-center py-2">
+                  Không tìm thấy loại hoa &ldquo;{flowerSearch}&rdquo;
+                </p>
+              )}
+
+              {/* Expand / Collapse Toggle */}
+              {!flowerSearch.trim() &&
+                searchedFlowerTypes.length > DEFAULT_VISIBLE_FLOWER_TYPES && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllFlowerTypes((prev) => !prev)}
+                    className="w-full pt-1 flex items-center justify-center gap-1 text-xs font-semibold text-primary-dark hover:underline cursor-pointer"
+                  >
+                    {showAllFlowerTypes ? (
+                      <>
+                        Thu gọn <ChevronUp size={13} />
+                      </>
+                    ) : (
+                      <>
+                        Xem thêm (+{remainingFlowerCount} loại) <ChevronDown size={13} />
+                      </>
+                    )}
+                  </button>
+                )}
             </AccordionContent>
           </AccordionItem>
 
@@ -200,33 +363,62 @@ export default function ProductFilters({ filters, setFilters, maxPrice }: Produc
             className="border border-border/80 bg-white/90 rounded-2xl px-4 overflow-hidden"
           >
             <AccordionTrigger className="hover:no-underline py-3.5 text-sm font-semibold text-foreground">
-              Dịp Tặng
+              <span className="flex items-center gap-2">
+                <span>Dịp Tặng</span>
+                {filters.occasion.length > 0 && (
+                  <span className="text-[10px] font-bold bg-secondary text-charcoal px-1.5 py-0.5 rounded-full leading-none">
+                    {filters.occasion.length}
+                  </span>
+                )}
+              </span>
             </AccordionTrigger>
-            <AccordionContent className="pt-0 pb-5">
+            <AccordionContent className="pt-0 pb-4 space-y-2.5">
+              {filters.occasion.length > 0 && (
+                <div className="flex items-center justify-between text-[11px] px-1">
+                  <span className="text-muted-foreground">
+                    Đã chọn <strong className="text-foreground">{filters.occasion.length}</strong>{' '}
+                    dịp tặng
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearOccasions}
+                    className="text-secondary-dark hover:text-destructive font-semibold hover:underline cursor-pointer transition-colors"
+                  >
+                    Bỏ chọn tất cả
+                  </button>
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-1.5">
-                {dbOccasions.map((occ) => {
-                  const isSelected =
-                    filters.occasion.includes(occ.id) || filters.occasion.includes(occ.name);
-                  return (
-                    <button
-                      key={occ.id}
-                      type="button"
-                      onClick={() => handleOccasionToggle(occ.id)}
-                      className={`text-xs px-3 py-1.5 rounded-full border transition-all flex items-center gap-1 cursor-pointer font-medium ${
-                        isSelected
-                          ? 'bg-secondary text-charcoal border-secondary-dark font-bold shadow-xs'
-                          : 'bg-cream text-gray-600 border-gray-100 hover:border-secondary/50 hover:bg-white'
-                      }`}
-                    >
-                      {isSelected ? (
-                        <Check size={11} />
-                      ) : (
-                        <Tag size={10} className="text-gray-400" />
-                      )}
-                      {occ.name}
-                    </button>
-                  );
-                })}
+                {occasionOptions.map((occ) => (
+                  <button
+                    key={occ.id}
+                    type="button"
+                    onClick={() => handleOccasionToggle(occ.id)}
+                    className={`text-xs px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 cursor-pointer font-medium ${
+                      occ.isSelected
+                        ? 'bg-secondary text-charcoal border-secondary-dark font-bold shadow-xs'
+                        : 'bg-cream text-gray-600 border-gray-100 hover:border-secondary/50 hover:bg-white'
+                    }`}
+                  >
+                    {occ.isSelected ? (
+                      <Check size={11} className="shrink-0" />
+                    ) : (
+                      <Tag size={10} className="text-gray-400 shrink-0" />
+                    )}
+                    <span>{occ.name}</span>
+                    {occ.count > 0 && (
+                      <span
+                        className={`text-[10px] tabular-nums ${
+                          occ.isSelected ? 'text-charcoal/80' : 'text-gray-400'
+                        }`}
+                      >
+                        ({occ.count})
+                      </span>
+                    )}
+                    {occ.isSelected && <X size={11} className="shrink-0 ml-0.5 text-charcoal/70" />}
+                  </button>
+                ))}
               </div>
             </AccordionContent>
           </AccordionItem>
