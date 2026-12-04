@@ -75,7 +75,7 @@ const DEFAULT_CONTACT: StoreContactConfig = {
   phone: '034 908 1629',
   email: 'sulleybanhoa@gmail.com',
   address: '62/291 Lý Chính Thắng, P. Võ Thị Sáu, Q.3, TP.HCM',
-  zaloUrl: 'https://zalo.me',
+  zaloUrl: 'https://zalo.me/0349081629',
   openHours: 'Thứ 2 - CN: 8:00 - 21:00',
   mapIframeUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.2761115412436!2d106.68282667551551!3d10.790151989359448!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752900722c2fcf%3A0xfcb1af35d99770ae!2zVGnhu4dtIEhvYSBUcsOqbiBNw6J5!5e0!3m2!1svi!2s!4v1766046454452!5m2!1svi!2s',

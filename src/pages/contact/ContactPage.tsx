@@ -14,7 +14,7 @@ export default function ContactPage() {
     phone: '034 908 1629',
     email: 'sulleybanhoa@gmail.com',
     address: '62/291 Lý Chính Thắng, P. Võ Thị Sáu, Q.3, TP.HCM',
-    zaloUrl: 'https://zalo.me',
+    zaloUrl: 'https://zalo.me/0349081629',
     openHours: 'Thứ 2 - CN: 8:00 - 21:00',
   };
 

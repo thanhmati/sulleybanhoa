@@ -12,7 +12,6 @@ import {
   Camera,
   ShieldCheck,
   Phone,
-  MessageCircle,
   ArrowUpRight,
   Loader2,
   Tag,
@@ -124,8 +123,12 @@ export default function ProductDetailPage() {
   };
 
   const contactPhone = settings?.store_contact?.phone || '034 908 1629';
-  const contactPhoneHref = `tel:${contactPhone.replace(/\s+/g, '')}`;
-  const contactZaloUrl = settings?.store_contact?.zaloUrl || 'https://zalo.me';
+  const contactPhoneDigits = contactPhone.replace(/\D/g, '') || '0349081629';
+  const contactPhoneHref = `tel:${contactPhoneDigits}`;
+  const rawZaloUrl = (settings?.store_contact?.zaloUrl || '').trim();
+  const isBareZaloHome = /^https?:\/\/(www\.)?zalo\.me\/?$/i.test(rawZaloUrl);
+  const contactZaloUrl =
+    rawZaloUrl && !isBareZaloHome ? rawZaloUrl : `https://zalo.me/${contactPhoneDigits}`;
 
   return (
     <div className="relative overflow-hidden bg-dot-pattern min-h-screen">
@@ -324,8 +327,12 @@ export default function ProductDetailPage() {
             {/* Button-in-Button Consultation Action CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <a href={contactZaloUrl} target="_blank" rel="noreferrer" className="flex-1">
-                <Button className="w-full h-12 rounded-full bg-brand-dark hover:bg-[#333] text-white text-sm font-medium transition-all hover:scale-[1.01] active:scale-[0.99] group flex items-center justify-center gap-2.5">
-                  <MessageCircle size={17} />
+                <Button className="w-full h-12 rounded-full bg-[#0068FF] hover:bg-[#0057D9] text-white text-sm font-semibold shadow-md shadow-[#0068FF]/25 hover:shadow-lg hover:shadow-[#0068FF]/35 transition-all hover:scale-[1.01] active:scale-[0.99] group flex items-center justify-center gap-2.5 cursor-pointer">
+                  <span className="w-6 h-6 rounded-full bg-white text-[#0068FF] flex items-center justify-center shadow-xs shrink-0">
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.03 2 11c0 2.55 1.18 4.85 3.08 6.49-.16 1.2-.65 2.54-1.37 3.53-.13.18 0 .43.22.41 1.68-.16 3.51-.83 4.66-1.57 1.07.3 2.22.47 3.41.47 5.52 0 10-4.03 10-9S17.52 2 12 2zm3.45 12.15H8.78a.65.65 0 0 1-.52-1.04l4.79-6.06H8.95a.65.65 0 1 1 0-1.3h6.35a.65.65 0 0 1 .51 1.05l-4.78 6.05h4.42a.65.65 0 1 1 0 1.3z" />
+                    </svg>
+                  </span>
                   <span>Tư vấn qua Zalo</span>
                   <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:rotate-45 transition-transform">
                     <ArrowUpRight size={13} />
