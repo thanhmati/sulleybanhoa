@@ -174,11 +174,19 @@ export async function fetchSupabaseTable(table, query, fetchImpl = fetch) {
 }
 
 export function buildBotHtmlDocument(options) {
+  const siteUrl = options.siteUrl || DEFAULT_SITE_URL;
   const title = escapeHtml(options.title);
   const description = escapeHtml(options.description);
   const canonicalUrl = escapeHtml(options.canonicalUrl);
   const imageUrl = escapeHtml(options.imageUrl);
   const ogType = options.ogType || 'website';
+  const contact = options.contact || {};
+  const address = escapeHtml(contact.address || STORE_NAP_SERVER.address);
+  const phone = escapeHtml(contact.phone || STORE_NAP_SERVER.phone);
+  const phoneDigits =
+    String(contact.phone || STORE_NAP_SERVER.phone).replace(/\D/g, '') || '0349081629';
+  const email = escapeHtml(contact.email || STORE_NAP_SERVER.email);
+  const openHours = escapeHtml(contact.openHours || STORE_NAP_SERVER.openHours);
 
   const robotsOrCanonical = options.noindex
     ? '<meta name="robots" content="noindex, nofollow" />'
@@ -213,9 +221,27 @@ export function buildBotHtmlDocument(options) {
 ${jsonLdScripts}
   </head>
   <body>
+    <header>
+      <a href="${escapeHtml(siteUrl)}/">${escapeHtml(STORE_NAP_SERVER.vietnameseName)}</a>
+      <nav aria-label="Điều hướng chính">
+        <a href="${escapeHtml(siteUrl)}/">Trang chủ</a>
+        <a href="${escapeHtml(siteUrl)}/shop">Cửa hàng</a>
+        <a href="${escapeHtml(siteUrl)}/about">Về chúng tôi</a>
+        <a href="${escapeHtml(siteUrl)}/contact">Liên hệ</a>
+      </nav>
+    </header>
     <main>
       ${options.bodyHtml}
     </main>
+    <footer>
+      <address>
+        <p>${escapeHtml(STORE_NAP_SERVER.vietnameseName)}</p>
+        <p>Địa chỉ: ${address}</p>
+        <p>Hotline: <a href="tel:${escapeHtml(phoneDigits)}">${phone}</a></p>
+        <p>Email: <a href="mailto:${email}">${email}</a></p>
+        <p>Giờ mở cửa: ${openHours}</p>
+      </address>
+    </footer>
   </body>
 </html>`;
 }

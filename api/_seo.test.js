@@ -195,26 +195,57 @@ test('renderBotPage renders Product + Breadcrumb JSON-LD and OG tags for product
   }
 });
 
-test('renderBotPage renders Florist JSON-LD with latest Phu Nhuan NAP on homepage', async () => {
+test('renderBotPage renders Florist JSON-LD, product links, and Content Parity on homepage & /shop', async () => {
   const prevUrl = process.env.VITE_SUPABASE_URL;
   const prevKey = process.env.VITE_SUPABASE_ANON_KEY;
-  delete process.env.VITE_SUPABASE_URL;
-  delete process.env.VITE_SUPABASE_ANON_KEY;
+  process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
+  process.env.VITE_SUPABASE_ANON_KEY = 'anon_test_key';
 
   try {
-    const home = await renderBotPage('/', 'https://sulleybanhoa.vercel.app');
+    const mockFetch = createMockFetch({
+      '/rest/v1/store_settings': [],
+      '/rest/v1/categories': [{ id: 'cat-1', key: 'bouquet', name: 'Hoa bó Hàn Quốc' }],
+      '/rest/v1/occasions': [{ id: 'occ-1', name: 'Sinh nhật', description: 'Hoa tặng sinh nhật' }],
+      '/rest/v1/flower_types': [{ id: 'fl-1', name: 'Hoa Tulip' }],
+      '/rest/v1/products': [
+        {
+          id: '11111111-1111-4111-a111-111111111101',
+          name: 'Sương Mai',
+          price: 450000,
+          description: 'Bó hoa tulip trắng tinh khôi.',
+          image_url: 'https://cdn.example.com/suong-mai.webp',
+          category: 'bouquet',
+          flower_type: ['fl-1'],
+          occasion: ['occ-1'],
+          is_best_seller: true,
+        },
+      ],
+    });
+
+    const home = await renderBotPage('/', 'https://sulleybanhoa.vercel.app', mockFetch);
     assert.equal(home.status, 200);
     assert.match(
       home.html,
       /<meta name="google-site-verification" content="B6hetkIN6sIQSFBNXGr895c7F5Ea76LKzzFlwoOgT44" \/>/,
     );
     assert.match(home.html, /"@type":"Florist"/);
+    assert.match(home.html, /"@type":"ItemList"/);
+    assert.match(home.html, /href="https:\/\/sulleybanhoa\.vercel\.app\/product\/suong-mai"/);
     assert.match(home.html, /171bis Trần Huy Liệu, Phú Nhuận, TPHCM/);
     assert.match(home.html, /dotanthanhvlog@gmail\.com/);
     assert.match(home.html, /\+84349081629/);
+
+    const shop = await renderBotPage('/shop', 'https://sulleybanhoa.vercel.app', mockFetch);
+    assert.equal(shop.status, 200);
+    assert.match(shop.html, /"@type":"CollectionPage"/);
+    assert.match(shop.html, /Hoa bó Hàn Quốc/);
+    assert.match(shop.html, /Hoa Tulip/);
+    assert.match(shop.html, /href="https:\/\/sulleybanhoa\.vercel\.app\/product\/suong-mai"/);
   } finally {
     if (prevUrl !== undefined) process.env.VITE_SUPABASE_URL = prevUrl;
+    else delete process.env.VITE_SUPABASE_URL;
     if (prevKey !== undefined) process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+    else delete process.env.VITE_SUPABASE_ANON_KEY;
   }
 });
 
