@@ -38,7 +38,7 @@ export const routes: RouteObject[] = [
         element: <ShopPage />,
       },
       {
-        path: '/product/:id',
+        path: '/product/:slug',
         element: <ProductDetailPage />,
       },
       {

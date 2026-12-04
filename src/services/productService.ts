@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { getProductSlug, isUuid, toSlug } from '@/lib/utils/slug';
 import type { Product, ICreateProductRequest, ProductFiltersParam } from '@/types/product';
 
 export function mapProductFromDb(row: any): Product {
@@ -70,6 +71,32 @@ export const productService = {
     }
 
     return mapProductFromDb(data);
+  },
+
+  async getProductBySlugOrId(slugOrId: string): Promise<Product | null> {
+    const cleaned = decodeURIComponent(slugOrId).trim();
+    if (!cleaned) return null;
+
+    if (isUuid(cleaned)) {
+      return this.getProductById(cleaned);
+    }
+
+    const normalizedTarget = toSlug(cleaned);
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error || !data) {
+      return null;
+    }
+
+    const products = data.map(mapProductFromDb);
+    const matched = products.find(
+      (p) => getProductSlug(p) === normalizedTarget || p.id === cleaned,
+    );
+
+    return matched || null;
   },
 
   async createProduct(payload: ICreateProductRequest): Promise<Product> {

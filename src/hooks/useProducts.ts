@@ -16,11 +16,11 @@ export function useProductsQuery(filters?: ProductFiltersParam) {
   });
 }
 
-export function useProductDetailQuery(id: string) {
+export function useProductDetailQuery(slugOrId: string) {
   return useQuery({
-    queryKey: PRODUCT_QUERY_KEYS.detail(id),
-    queryFn: () => productService.getProductById(id),
-    enabled: !!id,
+    queryKey: PRODUCT_QUERY_KEYS.detail(slugOrId),
+    queryFn: () => productService.getProductBySlugOrId(slugOrId),
+    enabled: !!slugOrId,
   });
 }
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useProductDetailQuery, useProductsQuery } from '@/hooks/useProducts';
 import { useCategoriesQuery } from '@/hooks/useCategories';
@@ -7,6 +7,7 @@ import { useFlowerTypesQuery } from '@/hooks/useFlowerTypes';
 import { useOccasionsQuery } from '@/hooks/useOccasions';
 import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
 import { formatCurrency } from '@/lib/utils/formatters';
+import { getProductPath, isUuid } from '@/lib/utils/slug';
 import {
   ArrowLeft,
   Camera,
@@ -26,8 +27,9 @@ import { SEO } from '@/components/shared/SEO';
 import { ProductCard } from '@/components/shop/ProductCard';
 
 export default function ProductDetailPage() {
-  const { id = '' } = useParams<{ id: string }>();
-  const { data: product, isLoading } = useProductDetailQuery(id);
+  const { slug = '' } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const { data: product, isLoading } = useProductDetailQuery(slug);
   const { data: allProducts = [] } = useProductsQuery();
   const { data: categories = [] } = useCategoriesQuery();
   const { data: dbFlowerTypes = [] } = useFlowerTypesQuery();
@@ -42,8 +44,16 @@ export default function ProductDetailPage() {
     if (product) {
       setActiveImage(product.imageUrl);
       setIsDescriptionExpanded(false);
+
+      // Canonicalize legacy UUID URLs to pretty product slug URLs
+      if (isUuid(slug)) {
+        const canonicalPath = getProductPath(product);
+        if (canonicalPath !== `/product/${slug}`) {
+          navigate(canonicalPath, { replace: true });
+        }
+      }
     }
-  }, [product]);
+  }, [product, slug, navigate]);
 
   useEffect(() => {
     if (!product?.description || isDescriptionExpanded) return;

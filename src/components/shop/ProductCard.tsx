@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Eye, ArrowUpRight, Sparkles } from 'lucide-react';
 import { Product } from '@/types/product';
 import { formatCurrency } from '@/lib/utils/formatters';
+import { getProductPath } from '@/lib/utils/slug';
 import { useFlowerTypesQuery } from '@/hooks/useFlowerTypes';
 import { useOccasionsQuery } from '@/hooks/useOccasions';
 
@@ -76,7 +77,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
         )}
 
         {/* Main Product Image */}
-        <Link to={`/product/${product.id}`} className="block w-full h-full">
+        <Link to={getProductPath(product)} className="block w-full h-full">
           <img
             src={product.imageUrl}
             alt={product.name}
@@ -93,7 +94,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           <div className="min-w-0">
             <div className="flex justify-between items-start gap-2">
               <Link
-                to={`/product/${product.id}`}
+                to={getProductPath(product)}
                 className="min-w-0 flex-1 group-hover:text-primary-dark transition-colors"
                 title={product.name}
               >
@@ -150,7 +151,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
         {/* Card Footer */}
         <div className="flex justify-end items-center pt-2.5 border-t border-gray-100">
           <Link
-            to={`/product/${product.id}`}
+            to={getProductPath(product)}
             className="text-xs font-semibold text-primary-dark group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5"
           >
             Chi tiết <ArrowUpRight size={13} />

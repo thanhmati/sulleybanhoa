@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Product } from '@/types/product';
 import { formatCurrency } from '@/lib/utils/formatters';
+import { getProductPath } from '@/lib/utils/slug';
 import { useFlowerTypesQuery } from '@/hooks/useFlowerTypes';
 import { useOccasionsQuery } from '@/hooks/useOccasions';
 
@@ -257,7 +258,7 @@ export function ProductQuickViewModal({ product, isOpen, onClose }: ProductQuick
 
             {/* Pinned Modal Actions */}
             <div className="shrink-0 pt-4 border-t border-gray-100">
-              <Link to={`/product/${product.id}`} onClick={onClose} className="block w-full">
+              <Link to={getProductPath(product)} onClick={onClose} className="block w-full">
                 <Button className="w-full rounded-full bg-primary hover:bg-primary-dark text-charcoal hover:text-white font-semibold h-11 transition-all shadow-md shadow-primary/20 flex items-center justify-center gap-2">
                   <ShoppingBag size={16} />
                   Xem chi tiết &amp; Đặt hoa
