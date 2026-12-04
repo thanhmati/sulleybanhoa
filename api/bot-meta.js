@@ -8,35 +8,12 @@ import {
   getProductSlug,
   isUuid,
   resolveSiteUrl,
+  sendResponse,
   toAbsoluteUrl,
   toSlug,
-  type ApiRequestLike,
-  type ApiResponseLike,
-  type SupabaseProductRow,
-  type SupabaseSettingRow,
-} from './_seo.ts';
+} from './_seo.js';
 
-interface ContactSettingValue {
-  phone?: string;
-  email?: string;
-  address?: string;
-  zaloUrl?: string;
-  openHours?: string;
-  bannerImageUrl?: string;
-}
-
-interface HeroSettingValue {
-  title?: string;
-  subtitle?: string;
-  heroImageUrl?: string;
-  bannerImageUrl?: string;
-  storyImageUrl?: string;
-}
-
-function buildFloristJsonLd(
-  siteUrl: string,
-  contact?: ContactSettingValue,
-): Record<string, unknown> {
+function buildFloristJsonLd(siteUrl, contact) {
   const address = contact?.address?.trim() || STORE_NAP_SERVER.address;
   const email = contact?.email?.trim() || STORE_NAP_SERVER.email;
   const phoneDigits = (contact?.phone || STORE_NAP_SERVER.phone).replace(/\D/g, '');
@@ -75,10 +52,7 @@ function buildFloristJsonLd(
   };
 }
 
-function buildBreadcrumbJsonLd(
-  items: Array<{ name: string; path: string }>,
-  siteUrl: string,
-): Record<string, unknown> {
+function buildBreadcrumbJsonLd(items, siteUrl) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -91,29 +65,22 @@ function buildBreadcrumbJsonLd(
   };
 }
 
-export async function renderBotPage(
-  rawPath: string,
-  siteUrl: string,
-  fetchImpl: typeof fetch = fetch,
-): Promise<{ status: number; html: string }> {
-  const cleanPath = (rawPath || '/').split('?')[0].replace(/\/+$/, '') || '/';
+export async function renderBotPage(rawPath, siteUrl, fetchImpl = fetch) {
+  const cleanPath =
+    String(rawPath || '/')
+      .split('?')[0]
+      .replace(/\/+$/, '') || '/';
 
-  const settingsRows = await fetchSupabaseTable<SupabaseSettingRow>(
-    'store_settings',
-    'select=key,value',
-    fetchImpl,
-  );
-  const settingsMap = new Map<string, Record<string, unknown>>(
-    settingsRows.map((row) => [row.key, row.value || {}]),
-  );
+  const settingsRows = await fetchSupabaseTable('store_settings', 'select=key,value', fetchImpl);
+  const settingsMap = new Map(settingsRows.map((row) => [row.key, row.value || {}]));
 
-  const contact = settingsMap.get('store_contact') as ContactSettingValue | undefined;
+  const contact = settingsMap.get('store_contact');
   const floristSchema = buildFloristJsonLd(siteUrl, contact);
 
   // Product Detail Route: /product/:slug
   if (cleanPath.startsWith('/product/')) {
     const rawSlug = decodeURIComponent(cleanPath.slice('/product/'.length)).trim();
-    const products = await fetchSupabaseTable<SupabaseProductRow>(
+    const products = await fetchSupabaseTable(
       'products',
       'select=id,name,price,description,image_url,images,category,flower_type,occasion&order=created_at.desc',
       fetchImpl,
@@ -153,7 +120,7 @@ export async function renderBotPage(
       matched.description?.trim() ||
       `${matched.name} giá ${formatVnd(matched.price)} - Thiết kế hoa tươi phong cách Hàn Quốc tại ${STORE_NAP_SERVER.vietnameseName}, giao nhanh 2H TP.HCM.`;
 
-    const productSchema: Record<string, unknown> = {
+    const productSchema = {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: matched.name,
@@ -205,9 +172,8 @@ export async function renderBotPage(
     };
   }
 
-  // Static public pages: /, /shop, /about, /contact
   if (cleanPath === '/shop') {
-    const shopHero = settingsMap.get('shop_hero') as HeroSettingValue | undefined;
+    const shopHero = settingsMap.get('shop_hero');
     const title = `${shopHero?.title || 'Bộ Sưu Tập Hoa Tươi Hàn Quốc'} | ${STORE_NAP_SERVER.vietnameseName}`;
     const description =
       shopHero?.subtitle ||
@@ -236,7 +202,7 @@ export async function renderBotPage(
   }
 
   if (cleanPath === '/about') {
-    const about = settingsMap.get('about_page') as HeroSettingValue | undefined;
+    const about = settingsMap.get('about_page');
     const description =
       'Câu chuyện của Sulley Floral Studio - Tiệm hoa trên mây tại Phú Nhuận, TP.HCM với những thiết kế hoa tươi phong cách Hàn Quốc tối giản và tinh tế.';
     const imageUrl = toAbsoluteUrl(about?.storyImageUrl || DEFAULT_OG_IMAGE_PATH, siteUrl);
@@ -293,13 +259,13 @@ export async function renderBotPage(
   }
 
   // Homepage (/)
-  const hero = settingsMap.get('landing_hero') as HeroSettingValue | undefined;
+  const hero = settingsMap.get('landing_hero');
   const homeTitle = 'Sulley Floral Studio - Tiệm Hoa Tươi Hàn Quốc Phú Nhuận, TP.HCM';
   const homeDesc =
     hero?.subtitle ||
     `Sulley Floral Studio - Tiệm hoa trên mây tại ${STORE_NAP_SERVER.address}. Thiết kế hoa tươi phong cách Hàn Quốc tinh tế, giao nhanh 2H nội thành.`;
   const homeImage = toAbsoluteUrl(hero?.heroImageUrl || DEFAULT_OG_IMAGE_PATH, siteUrl);
-  const websiteSchema: Record<string, unknown> = {
+  const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
@@ -321,15 +287,41 @@ export async function renderBotPage(
   };
 }
 
-export default async function handler(req: ApiRequestLike, res: ApiResponseLike): Promise<void> {
-  const siteUrl = resolveSiteUrl(req);
-  const pathParam = req.query?.path;
-  const rawPath = Array.isArray(pathParam) ? pathParam[0] : pathParam || '/';
+function extractRequestPath(req) {
+  const pathParam = req?.query?.path;
+  if (pathParam) {
+    return Array.isArray(pathParam) ? pathParam[0] : pathParam;
+  }
+  try {
+    const parsed = new URL(req?.url || '/', 'https://sulleybanhoa.vercel.app');
+    return parsed.searchParams.get('path') || '/';
+  } catch {
+    return '/';
+  }
+}
 
-  const { status, html } = await renderBotPage(rawPath, siteUrl);
+export default async function handler(req, res) {
+  const siteUrl = resolveSiteUrl(req);
+  const rawPath = extractRequestPath(req);
+
+  let result;
+  try {
+    result = await renderBotPage(rawPath, siteUrl);
+  } catch {
+    result = {
+      status: 200,
+      html: buildBotHtmlDocument({
+        title: STORE_NAP_SERVER.vietnameseName,
+        description: `Tiệm hoa tươi Hàn Quốc tại ${STORE_NAP_SERVER.address}. Hotline: ${STORE_NAP_SERVER.phone}.`,
+        canonicalUrl: `${siteUrl}/`,
+        imageUrl: toAbsoluteUrl(DEFAULT_OG_IMAGE_PATH, siteUrl),
+        bodyHtml: `<h1>${escapeHtml(STORE_NAP_SERVER.vietnameseName)}</h1>`,
+      }),
+    };
+  }
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Vary', 'User-Agent');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-  res.status(status).send(html);
+  sendResponse(res, result.status, result.html);
 }

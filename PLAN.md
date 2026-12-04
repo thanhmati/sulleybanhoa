@@ -428,14 +428,14 @@ Tài liệu chi tiết phân chia công việc (Task Breakdown) cho 2 pha chuy�
 ### 11.4 Hạ tầng Lập chỉ mục (`robots.txt`, Dynamic `sitemap.xml` & Bot Pre-rendering)
 
 - [x] **Task 11.4.1:** Tạo file `public/robots.txt` cho phép thu thập toàn bộ trang công khai (`Allow: /`), chặn khu vực nội bộ (`Disallow: /admin`, `Disallow: /login`) và trỏ đường dẫn `Sitemap: <SITE_URL>/sitemap.xml`.
-- [x] **Task 11.4.2:** Xây dựng Vercel Serverless Function `api/sitemap.ts` kết hợp cấu hình rewrite `/sitemap.xml` → `/api/sitemap` trong [vercel.json](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vercel.json): tự động đọc danh sách sản phẩm đang hiển thị, danh mục và dịp tặng từ Supabase REST API để trả về XML Sitemap luôn mới nhất (kèm header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`).
-- [x] **Task 11.4.3:** Xây dựng Vercel Serverless/Edge Handler `api/bot-meta.ts` kết hợp điều hướng theo `User-Agent` (Googlebot, Bingbot, Zalo, `facebookexternalhit`, TelegramBot) trong [vercel.json](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vercel.json): khi bot truy cập `/product/:slug` hoặc các trang công khai, trả về ngay HTML chứa đầy đủ `<title>`, `<meta name="description">`, `<meta property="og:*">`, `<link rel="canonical">`, JSON-LD và tóm tắt nội dung ngữ nghĩa từ Supabase — giải quyết dứt điểm lỗi mất ảnh/tiêu đề khi gửi link qua Zalo/Facebook mà vẫn giữ nguyên trải nghiệm SPA mượt mà cho người dùng.
+- [x] **Task 11.4.2:** Xây dựng Vercel Serverless Function `api/sitemap.js` kết hợp cấu hình rewrite `/sitemap.xml` → `/api/sitemap` trong [vercel.json](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vercel.json): tự động đọc danh sách sản phẩm đang hiển thị, danh mục và dịp tặng từ Supabase REST API để trả về XML Sitemap luôn mới nhất (kèm header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`).
+- [x] **Task 11.4.3:** Xây dựng Vercel Serverless/Edge Handler `api/bot-meta.js` kết hợp điều hướng theo `User-Agent` (Googlebot, Bingbot, Zalo, `facebookexternalhit`, TelegramBot) trong [vercel.json](file:///Users/tanthanh/Documents/Project/sulleybanhoa/vercel.json): khi bot truy cập `/product/:slug` hoặc các trang công khai, trả về ngay HTML chứa đầy đủ `<title>`, `<meta name="description">`, `<meta property="og:*">`, `<link rel="canonical">`, JSON-LD và tóm tắt nội dung ngữ nghĩa từ Supabase — giải quyết dứt điểm lỗi mất ảnh/tiêu đề khi gửi link qua Zalo/Facebook mà vẫn giữ nguyên trải nghiệm SPA mượt mà cho người dùng.
 
 ---
 
 ### 11.5 Kiểm thử & Nghiệm thu Pha 11
 
-- [x] **Task 11.5.1:** Chạy `node --test api/_seo.test.ts` (7/7 pass), `pnpm build` (0 lỗi, `index` app bundle giảm từ `1.8 MB` xuống `306.84 kB`, không preload chunk Admin, ảnh `hero-bg` giảm `464 kB → 29.56 kB`), `pnpm lint` (0 lỗi), xác minh `api/sitemap.ts` & `api/bot-meta.ts` đọc dữ liệu thực từ Supabase (read-only). _(Lưu ý sau khi deploy lên Vercel: cấu hình env `VITE_SITE_URL` và chạy thêm Google Rich Results Test, Zalo Link Preview & Lighthouse trực tiếp trên domain production)._
+- [x] **Task 11.5.1:** Chạy `node --test api/_seo.test.js` (7/7 pass), `pnpm build` (0 lỗi, `index` app bundle giảm từ `1.8 MB` xuống `306.85 kB`, không preload chunk Admin, ảnh `hero-bg` giảm `464 kB → 29.56 kB`), `pnpm lint` (0 lỗi), xác minh `api/sitemap.js` & `api/bot-meta.js` đọc dữ liệu thực từ Supabase (read-only). _(Lưu ý sau khi deploy lên Vercel: cấu hình env `VITE_SITE_URL` và chạy thêm Google Rich Results Test, Zalo Link Preview & Lighthouse trực tiếp trên domain production)._
 
 ---
 

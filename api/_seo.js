@@ -1,44 +1,3 @@
-export interface ApiRequestLike {
-  method?: string;
-  url?: string;
-  query?: Record<string, string | string[] | undefined>;
-  headers: Record<string, string | string[] | undefined>;
-}
-
-export interface ApiResponseLike {
-  status(code: number): ApiResponseLike;
-  setHeader(name: string, value: string): ApiResponseLike | void;
-  send(body: string): ApiResponseLike | void;
-  end?(body?: string): ApiResponseLike | void;
-}
-
-export interface SupabaseProductRow {
-  id: string;
-  name: string;
-  price: number;
-  description?: string | null;
-  image_url: string;
-  images?: string[] | null;
-  category?: string | null;
-  flower_type?: string[] | null;
-  occasion?: string[] | null;
-  updated_at?: string | null;
-  created_at?: string | null;
-}
-
-export interface SupabaseSettingRow {
-  key: string;
-  value: Record<string, unknown>;
-  updated_at?: string | null;
-}
-
-export interface SitemapUrlEntry {
-  loc: string;
-  lastmod?: string;
-  changefreq?: 'daily' | 'weekly' | 'monthly';
-  priority?: string;
-}
-
 export const DEFAULT_SITE_URL = 'https://sulleybanhoa.vercel.app';
 export const DEFAULT_OG_IMAGE_PATH = '/og-default.jpg';
 
@@ -63,16 +22,16 @@ export const STORE_NAP_SERVER = {
     'https://www.facebook.com/profile.php?id=100071601660594',
     'https://zalo.me/0349081629',
   ],
-} as const;
+};
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function isUuid(value: string): boolean {
-  return UUID_REGEX.test(value.trim());
+export function isUuid(value) {
+  return UUID_REGEX.test(String(value || '').trim());
 }
 
-export function toSlug(text: string): string {
-  return text
+export function toSlug(text) {
+  return String(text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
@@ -83,13 +42,13 @@ export function toSlug(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export function getProductSlug(product: { id: string; name: string }): string {
-  const slug = toSlug(product.name || '');
-  return slug || product.id;
+export function getProductSlug(product) {
+  const slug = toSlug(product?.name || '');
+  return slug || String(product?.id || '');
 }
 
-export function escapeXml(value: string): string {
-  return value
+export function escapeXml(value) {
+  return String(value || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -97,8 +56,8 @@ export function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-export function escapeHtml(value: string): string {
-  return value
+export function escapeHtml(value) {
+  return String(value || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -106,23 +65,24 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export function safeJsonLdStringify(data: unknown): string {
+export function safeJsonLdStringify(data) {
   return JSON.stringify(data)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
 }
 
-export function resolveSiteUrl(req?: ApiRequestLike): string {
+export function resolveSiteUrl(req) {
   const configured = (process.env.VITE_SITE_URL || process.env.SITE_URL || '').trim();
   if (configured) {
     return configured.replace(/\/+$/, '');
   }
 
-  const forwardedHost = req?.headers['x-forwarded-host'] || req?.headers.host;
+  const headers = req?.headers || {};
+  const forwardedHost = headers['x-forwarded-host'] || headers.host;
   const rawHost = Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost;
   if (rawHost && /^[a-zA-Z0-9.-]+(:\d+)?$/.test(rawHost.trim())) {
-    const protoHeader = req?.headers['x-forwarded-proto'];
+    const protoHeader = headers['x-forwarded-proto'];
     const proto = (Array.isArray(protoHeader) ? protoHeader[0] : protoHeader) || 'https';
     return `${proto === 'http' ? 'http' : 'https'}://${rawHost.trim()}`;
   }
@@ -130,19 +90,30 @@ export function resolveSiteUrl(req?: ApiRequestLike): string {
   return DEFAULT_SITE_URL;
 }
 
-export function toAbsoluteUrl(pathOrUrl: string, siteUrl: string): string {
-  const value = (pathOrUrl || '').trim();
+export function toAbsoluteUrl(pathOrUrl, siteUrl) {
+  const value = String(pathOrUrl || '').trim();
   if (!value) return `${siteUrl}${DEFAULT_OG_IMAGE_PATH}`;
   if (/^https?:\/\//i.test(value)) return value;
   const normalized = value.startsWith('/') ? value : `/${value}`;
   return `${siteUrl}${normalized}`;
 }
 
-export function formatVnd(amount: number): string {
+export function formatVnd(amount) {
   return `${Math.round(Number(amount) || 0).toLocaleString('vi-VN')} đ`;
 }
 
-export function buildSitemapXml(entries: SitemapUrlEntry[]): string {
+export function sendResponse(res, statusCode, body) {
+  if (typeof res.status === 'function' && typeof res.send === 'function') {
+    res.status(statusCode).send(body);
+    return;
+  }
+  res.statusCode = statusCode;
+  if (typeof res.end === 'function') {
+    res.end(body);
+  }
+}
+
+export function buildSitemapXml(entries) {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -167,11 +138,7 @@ export function buildSitemapXml(entries: SitemapUrlEntry[]): string {
   return lines.join('\n');
 }
 
-export async function fetchSupabaseTable<T>(
-  table: string,
-  query: string,
-  fetchImpl: typeof fetch = fetch,
-): Promise<T[]> {
+export async function fetchSupabaseTable(table, query, fetchImpl = fetch) {
   const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '')
     .trim()
     .replace(/\/+$/, '');
@@ -198,23 +165,14 @@ export async function fetchSupabaseTable<T>(
       return [];
     }
 
-    const data = (await response.json()) as unknown;
-    return Array.isArray(data) ? (data as T[]) : [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
 }
 
-export function buildBotHtmlDocument(options: {
-  title: string;
-  description: string;
-  canonicalUrl: string;
-  imageUrl: string;
-  ogType?: 'website' | 'product';
-  noindex?: boolean;
-  jsonLd?: Record<string, unknown>[];
-  bodyHtml: string;
-}): string {
+export function buildBotHtmlDocument(options) {
   const title = escapeHtml(options.title);
   const description = escapeHtml(options.description);
   const canonicalUrl = escapeHtml(options.canonicalUrl);

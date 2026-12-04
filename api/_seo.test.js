@@ -1,18 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  buildSitemapXml,
-  resolveSiteUrl,
-  safeJsonLdStringify,
-  toSlug,
-  type ApiRequestLike,
-  type ApiResponseLike,
-} from './_seo.ts';
-import sitemapHandler, { generateSitemapEntries } from './sitemap.ts';
-import botMetaHandler, { renderBotPage } from './bot-meta.ts';
+import { buildSitemapXml, resolveSiteUrl, safeJsonLdStringify, toSlug } from './_seo.js';
+import sitemapHandler, { generateSitemapEntries } from './sitemap.js';
+import botMetaHandler, { renderBotPage } from './bot-meta.js';
 
-function createMockFetch(routes: Record<string, unknown>): typeof fetch {
-  return (async (input: string | URL | Request) => {
+function createMockFetch(routes) {
+  return async (input) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     for (const [key, payload] of Object.entries(routes)) {
       if (url.includes(key)) {
@@ -26,23 +19,23 @@ function createMockFetch(routes: Record<string, unknown>): typeof fetch {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
-  }) as typeof fetch;
+  };
 }
 
 function createMockRes() {
-  const headers: Record<string, string> = {};
+  const headers = {};
   let statusCode = 200;
   let body = '';
-  const res: ApiResponseLike = {
-    status(code: number) {
+  const res = {
+    status(code) {
       statusCode = code;
       return res;
     },
-    setHeader(name: string, value: string) {
+    setHeader(name, value) {
       headers[name.toLowerCase()] = value;
       return res;
     },
-    send(content: string) {
+    send(content) {
       body = content;
       return res;
     },
@@ -77,7 +70,7 @@ test('resolveSiteUrl prefers VITE_SITE_URL and falls back cleanly to forwarded h
     assert.equal(resolveSiteUrl(), 'https://sulleybanhoa.vercel.app');
 
     delete process.env.VITE_SITE_URL;
-    const req: ApiRequestLike = {
+    const req = {
       headers: {
         'x-forwarded-host': 'preview-sulleybanhoa.vercel.app',
         'x-forwarded-proto': 'https',
@@ -121,7 +114,7 @@ test('generateSitemapEntries & buildSitemapXml produce valid XML with deduplicat
     });
 
     const entries = await generateSitemapEntries('https://sulleybanhoa.vercel.app', mockFetch);
-    assert.equal(entries.length, 6); // 4 static + 2 unique product slugs
+    assert.equal(entries.length, 6);
     assert.equal(entries[4].loc, 'https://sulleybanhoa.vercel.app/product/suong-mai');
     assert.equal(entries[5].loc, 'https://sulleybanhoa.vercel.app/product/hong-cam-tu-cau');
 
@@ -221,16 +214,16 @@ test('renderBotPage renders Florist JSON-LD with latest Phu Nhuan NAP on homepag
   }
 });
 
-test('sitemapHandler & botMetaHandler emit expected cache and content headers', async () => {
+test('sitemapHandler & botMetaHandler emit expected headers and support raw Node ServerResponse', async () => {
   const prevUrl = process.env.VITE_SUPABASE_URL;
   const prevKey = process.env.VITE_SUPABASE_ANON_KEY;
   delete process.env.VITE_SUPABASE_URL;
   delete process.env.VITE_SUPABASE_ANON_KEY;
 
   try {
-    const req: ApiRequestLike = {
+    const req = {
       headers: { host: 'sulleybanhoa.vercel.app' },
-      query: { path: '/' },
+      url: '/api/bot-meta?path=/contact',
     };
 
     const sitemapMock = createMockRes();
@@ -244,6 +237,20 @@ test('sitemapHandler & botMetaHandler emit expected cache and content headers', 
     assert.equal(botMock.statusCode, 200);
     assert.match(botMock.headers['content-type'], /text\/html/);
     assert.equal(botMock.headers['vary'], 'User-Agent');
+    assert.match(botMock.body, /Liên hệ/);
+
+    // Verify raw Node ServerResponse fallback (no .status()/.send())
+    let rawEnded = '';
+    const rawRes = {
+      statusCode: 0,
+      setHeader() {},
+      end(body) {
+        rawEnded = body;
+      },
+    };
+    await sitemapHandler(req, rawRes);
+    assert.equal(rawRes.statusCode, 200);
+    assert.match(rawEnded, /<urlset/);
   } finally {
     if (prevUrl !== undefined) process.env.VITE_SUPABASE_URL = prevUrl;
     if (prevKey !== undefined) process.env.VITE_SUPABASE_ANON_KEY = prevKey;
