@@ -69,6 +69,7 @@ export default function LandingPage() {
       <SEO
         title="Trang chủ"
         description="Sulley Floral Studio - Tiệm hoa trên mây, mang đến những thiết kế hoa tươi tinh tế phong cách Hàn Quốc."
+        image={hero?.heroImageUrl || undefined}
       />
 
       {/* Hero Section with Interactive Parallax Mouse Motion */}
@@ -154,7 +155,7 @@ export default function LandingPage() {
               >
                 <div className="rounded-[calc(2.5rem-0.75rem)] overflow-hidden aspect-[4/5] relative bg-cream">
                   <img
-                    src={heroBg}
+                    src={hero?.heroImageUrl || heroBg}
                     alt="Hoa tươi Hàn Quốc Sulley"
                     className="w-full h-full object-cover"
                   />
@@ -214,7 +215,7 @@ export default function LandingPage() {
             <div className="p-2.5 rounded-[2.5rem] bg-white border border-border shadow-xl max-w-md mx-auto md:mx-0">
               <div className="rounded-[calc(2.5rem-0.625rem)] overflow-hidden aspect-[4/3]">
                 <img
-                  src={products[1]?.imageUrl || heroBg}
+                  src={philosophy?.mainImageUrl || products[1]?.imageUrl || heroBg}
                   alt="Triết lý hoa"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                 />
@@ -222,7 +223,11 @@ export default function LandingPage() {
             </div>
             <div className="p-2 rounded-[2rem] bg-white border border-border shadow-2xl max-w-[260px] absolute -bottom-10 -right-4 hidden sm:block">
               <div className="rounded-[calc(2rem-0.5rem)] overflow-hidden aspect-square">
-                <img src={heroBg} alt="Trang trí hoa" className="w-full h-full object-cover" />
+                <img
+                  src={philosophy?.secondaryImageUrl || heroBg}
+                  alt="Trang trí hoa"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
           </div>

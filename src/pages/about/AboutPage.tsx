@@ -16,6 +16,7 @@ export default function AboutPage() {
       <SEO
         title="Về chúng tôi"
         description="Câu chuyện của Sulleybanhoa - Nơi kết nối cảm xúc qua những thiết kế hoa phong cách Hàn Quốc tối giản và tinh tế."
+        image={aboutConfig?.storyImageUrl || undefined}
       />
 
       {/* Hero Section */}
@@ -47,7 +48,11 @@ export default function AboutPage() {
             <div className="md:col-span-6 relative">
               <div className="p-2.5 rounded-[2.5rem] bg-white border border-border shadow-2xl shadow-primary/20">
                 <div className="rounded-[calc(2.5rem-0.625rem)] overflow-hidden aspect-[4/3] bg-cream">
-                  <img src={heroBg} alt="Về Sulley" className="w-full h-full object-cover" />
+                  <img
+                    src={aboutConfig?.storyImageUrl || heroBg}
+                    alt="Về Sulley"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
             </div>
@@ -124,7 +129,7 @@ export default function AboutPage() {
               <div className="p-2.5 rounded-[2.5rem] bg-white border border-border shadow-xl">
                 <div className="rounded-[calc(2.5rem-0.625rem)] overflow-hidden aspect-square">
                   <img
-                    src={product1}
+                    src={aboutConfig?.teamImageUrl || product1}
                     alt="Nghệ nhân Sulley"
                     className="w-full h-full object-cover"
                   />

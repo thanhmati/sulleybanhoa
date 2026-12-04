@@ -141,7 +141,11 @@ export default function ShopPage() {
 
   return (
     <>
-      <SEO title={shopHero.title || 'Cửa Hàng Hoa Tươi'} description={shopHero.subtitle || ''} />
+      <SEO
+        title={shopHero.title || 'Cửa Hàng Hoa Tươi'}
+        description={shopHero.subtitle || ''}
+        image={shopHero.bannerImageUrl || undefined}
+      />
       <div className="relative overflow-hidden bg-dot-pattern min-h-screen pb-20">
         {/* Background Ambient Glows */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-primary/20 via-peach/30 to-secondary/20 rounded-full blur-[140px] -z-10 pointer-events-none" />
@@ -176,6 +180,19 @@ export default function ShopPage() {
               )}
             </div>
           </div>
+
+          {/* Optional Shop Banner Image */}
+          {shopHero.bannerImageUrl && (
+            <div className="mb-10 p-2 rounded-[2.2rem] bg-white border border-border shadow-md">
+              <div className="rounded-[calc(2.2rem-0.5rem)] overflow-hidden aspect-[16/6] md:aspect-[21/6] bg-cream">
+                <img
+                  src={shopHero.bannerImageUrl}
+                  alt={shopHero.title || 'Banner Cửa Hàng'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Category Switcher Tabs */}
           <div className="flex justify-center gap-2 mb-10 flex-wrap overflow-x-auto py-2 px-1">

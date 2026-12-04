@@ -38,3 +38,13 @@ export function useUpdateStoreSettingMutation() {
     },
   });
 }
+
+export function useUploadStoreImageMutation() {
+  return useMutation({
+    mutationFn: ({ file, prefix }: { file: File; prefix?: string }) =>
+      storeSettingService.uploadStoreImage(file, prefix),
+    onError: (err: any) => {
+      toast.error(err.message || 'Không thể tải hình ảnh lên hệ thống');
+    },
+  });
+}

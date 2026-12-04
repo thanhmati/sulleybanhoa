@@ -8,6 +8,7 @@ export interface LandingHeroConfig {
   badge1: string;
   badge2: string;
   badge3: string;
+  heroImageUrl?: string;
 }
 
 export interface ShopHeaderConfig {
@@ -17,6 +18,7 @@ export interface ShopHeaderConfig {
   badge1?: string;
   badge2?: string;
   badge3?: string;
+  bannerImageUrl?: string;
 }
 
 export interface AboutPageConfig {
@@ -24,6 +26,7 @@ export interface AboutPageConfig {
   storyTitle: string;
   storyParagraph1: string;
   storyParagraph2: string;
+  storyImageUrl?: string;
 
   valuesTitle?: string;
   valuesSubtitle?: string;
@@ -37,6 +40,7 @@ export interface AboutPageConfig {
   teamTitleMain?: string;
   teamTitleItalic?: string;
   teamParagraph?: string;
+  teamImageUrl?: string;
 }
 
 export interface StoreContactConfig {
@@ -48,6 +52,7 @@ export interface StoreContactConfig {
   eyebrow?: string;
   title?: string;
   subtitle?: string;
+  bannerImageUrl?: string;
   mapIframeUrl?: string;
   formTitle?: string;
   formSubtitle?: string;
@@ -69,6 +74,8 @@ export interface LandingPhilosophyConfig {
   titleItalic: string;
   paragraph1: string;
   paragraph2: string;
+  mainImageUrl?: string;
+  secondaryImageUrl?: string;
 }
 
 export interface LandingPillarItem {

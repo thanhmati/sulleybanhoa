@@ -26,6 +26,7 @@ const DEFAULT_LANDING_HERO: LandingHeroConfig = {
   badge1: 'Hoa nhập tươi trong ngày',
   badge2: 'Giao hoa 2H nội thành',
   badge3: 'Đảm bảo hài lòng 100%',
+  heroImageUrl: '',
 };
 
 const DEFAULT_SHOP_HERO: ShopHeaderConfig = {
@@ -35,6 +36,7 @@ const DEFAULT_SHOP_HERO: ShopHeaderConfig = {
   badge1: 'Hoa nhập tươi trong ngày',
   badge2: 'Giao hoa 2H nội thành',
   badge3: 'Đảm bảo hài lòng 100%',
+  bannerImageUrl: '',
 };
 
 const DEFAULT_ABOUT_PAGE: AboutPageConfig = {
@@ -44,6 +46,7 @@ const DEFAULT_ABOUT_PAGE: AboutPageConfig = {
     'Sulley được thành lập với niềm tin rằng hoa không chỉ là món đồ trang trí vô tri, mà là phương tiện để truyền tải cảm xúc, kết nối con người và mang thiên nhiên vào không gian sống.',
   storyParagraph2:
     'Mỗi thiết kế của chúng tôi đều mang đậm phong cách tối giản Hàn Quốc, tôn vinh vẻ đẹp tự nhiên của từng nhành hoa, chiếc lá với góc nhìn tinh tế và giàu cảm xúc.',
+  storyImageUrl: '',
 
   valuesTitle: 'Giá Trị Cốt Lõi',
   valuesSubtitle: 'Những chuẩn mực tạo nên điều khác biệt tại Sulley',
@@ -60,6 +63,7 @@ const DEFAULT_ABOUT_PAGE: AboutPageConfig = {
   teamTitleItalic: 'nghệ nhân cắm hoa',
   teamParagraph:
     'Tại Sulley, mỗi florist không chỉ là người thợ cắm hoa, mà là những người yêu cái đẹp thực thụ. Với đôi bàn tay khéo léo và tâm hồn nhạy cảm, chúng tôi biến những cành hoa thành các tác phẩm nghệ thuật đong đầy cảm xúc.',
+  teamImageUrl: '',
 };
 
 const DEFAULT_CONTACT: StoreContactConfig = {
@@ -67,6 +71,7 @@ const DEFAULT_CONTACT: StoreContactConfig = {
   title: 'Liên Hệ VỚI SULLEY',
   subtitle:
     'Chúng tôi luôn sẵn sàng lắng nghe & tư vấn để mang đến những thiết kế hoa ưng ý nhất cho bạn.',
+  bannerImageUrl: '',
   phone: '034 908 1629',
   email: 'sulleybanhoa@gmail.com',
   address: '62/291 Lý Chính Thắng, P. Võ Thị Sáu, Q.3, TP.HCM',
@@ -91,6 +96,8 @@ const DEFAULT_LANDING_PHILOSOPHY: LandingPhilosophyConfig = {
     'Chúng tôi tin rằng hoa không chỉ là vật trang trí, mà là cuộc trò chuyện giữa thiên nhiên và không gian sống của bạn. Mỗi thiết kế đều tuân theo nguyên tắc của nghệ thuật cắm hoa Hàn Quốc - chú trọng vào đường nét, khoảng trống và sự hài hòa.',
   paragraph2:
     'Từng nhành hoa được đặt để có chủ đích, tạo nên sự tĩnh tại và thanh lịch, nâng niu từng khoảnh khắc đời thường.',
+  mainImageUrl: '',
+  secondaryImageUrl: '',
 };
 
 const DEFAULT_LANDING_PILLARS: LandingPillarsConfig = {
@@ -252,5 +259,23 @@ export const storeSettingService = {
     }
 
     return true;
+  },
+
+  async uploadStoreImage(file: File, prefix = 'page'): Promise<string> {
+    const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '-');
+    const fileName = `${safePrefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+    const filePath = `store-config/${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('product-images')
+      .upload(filePath, file, { upsert: true });
+
+    if (uploadError) {
+      throw new Error(`Không thể tải hình ảnh lên Supabase Storage: ${uploadError.message}`);
+    }
+
+    const { data } = supabase.storage.from('product-images').getPublicUrl(filePath);
+    return data.publicUrl;
   },
 };

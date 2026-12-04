@@ -33,6 +33,9 @@ import {
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { InvoiceBankConfigTab } from './InvoiceBankConfigTab';
+import { StoreImageField } from './StoreImageField';
+import heroBg from '@/assets/hero-bg.png';
+import product1 from '@/assets/product-1.png';
 
 export default function StoreConfigPage() {
   const { data: settings, isLoading } = useStoreSettingsQuery();
@@ -50,6 +53,7 @@ export default function StoreConfigPage() {
       badge1: 'Hoa nhập tươi trong ngày',
       badge2: 'Giao hoa 2H nội thành',
       badge3: 'Đảm bảo hài lòng 100%',
+      heroImageUrl: '',
     },
   });
 
@@ -61,6 +65,7 @@ export default function StoreConfigPage() {
       badge1: 'Hoa nhập tươi trong ngày',
       badge2: 'Giao hoa 2H nội thành',
       badge3: 'Đảm bảo hài lòng 100%',
+      bannerImageUrl: '',
     },
   });
 
@@ -72,6 +77,7 @@ export default function StoreConfigPage() {
         'Sulley được thành lập với niềm tin rằng hoa không chỉ là món đồ trang trí vô tri, mà là phương tiện để truyền tải cảm xúc, kết nối con người và mang thiên nhiên vào không gian sống.',
       storyParagraph2:
         'Mỗi thiết kế của chúng tôi đều mang đậm phong cách tối giản Hàn Quốc, tôn vinh vẻ đẹp tự nhiên của từng nhành hoa, chiếc lá với góc nhìn tinh tế và giàu cảm xúc.',
+      storyImageUrl: '',
 
       valuesTitle: 'Giá Trị Cốt Lõi',
       valuesSubtitle: 'Những chuẩn mực tạo nên điều khác biệt tại Sulley',
@@ -89,6 +95,7 @@ export default function StoreConfigPage() {
       teamTitleItalic: 'nghệ nhân cắm hoa',
       teamParagraph:
         'Tại Sulley, mỗi florist không chỉ là người thợ cắm hoa, mà là những người yêu cái đẹp thực thụ. Với đôi bàn tay khéo léo và tâm hồn nhạy cảm, chúng tôi biến những cành hoa thành các tác phẩm nghệ thuật đong đầy cảm xúc.',
+      teamImageUrl: '',
     },
   });
 
@@ -98,6 +105,7 @@ export default function StoreConfigPage() {
       title: 'Liên Hệ VỚI SULLEY',
       subtitle:
         'Chúng tôi luôn sẵn sàng lắng nghe & tư vấn để mang đến những thiết kế hoa ưng ý nhất cho bạn.',
+      bannerImageUrl: '',
       phone: '034 908 1629',
       email: 'sulleybanhoa@gmail.com',
       address: '62/291 Lý Chính Thắng, P. Võ Thị Sáu, Q.3, TP.HCM',
@@ -127,6 +135,8 @@ export default function StoreConfigPage() {
         'Chúng tôi tin rằng hoa không chỉ là vật trang trí, mà là cuộc trò chuyện giữa thiên nhiên và không gian sống của bạn. Mỗi thiết kế đều tuân theo nguyên tắc của nghệ thuật cắm hoa Hàn Quốc - chú trọng vào đường nét, khoảng trống và sự hài hòa.',
       paragraph2:
         'Từng nhành hoa được đặt để có chủ đích, tạo nên sự tĩnh tại và thanh lịch, nâng niu từng khoảnh khắc đời thường.',
+      mainImageUrl: '',
+      secondaryImageUrl: '',
     },
   });
 
@@ -400,6 +410,18 @@ export default function StoreConfigPage() {
                   </div>
                 </div>
 
+                <StoreImageField
+                  id="heroImageUrl"
+                  label="Hình ảnh đại diện Hero (Cột phải Trang chủ)"
+                  description="Hiển thị trong khung bo tròn nổi bật ở đầu Trang chủ và làm ảnh đại diện chia sẻ (OG Image)."
+                  value={heroForm.watch('heroImageUrl') || ''}
+                  defaultPreview={heroBg}
+                  aspectRatio="4/5"
+                  recommendedSize="800 × 1000 px (tỉ lệ dọc 4:5)"
+                  uploadPrefix="landing-hero"
+                  onChange={(url) => heroForm.setValue('heroImageUrl', url, { shouldDirty: true })}
+                />
+
                 <div className="flex justify-end pt-2">
                   <Button type="submit" disabled={updateMutation.isPending}>
                     {updateMutation.isPending ? (
@@ -622,6 +644,37 @@ export default function StoreConfigPage() {
                     rows={3}
                   />
                 </div>
+
+                <div className="grid grid-cols-1 gap-4 pt-1">
+                  <StoreImageField
+                    id="philoMainImageUrl"
+                    label="Ảnh chính Section Triết lý (Khung ngang 4:3)"
+                    description="Hiển thị ở khung ảnh lớn bên trái section Triết lý nghệ thuật."
+                    value={philosophyForm.watch('mainImageUrl') || ''}
+                    defaultPreview={heroBg}
+                    aspectRatio="4/3"
+                    recommendedSize="1000 × 750 px (tỉ lệ 4:3)"
+                    uploadPrefix="landing-philosophy-main"
+                    onChange={(url) =>
+                      philosophyForm.setValue('mainImageUrl', url, { shouldDirty: true })
+                    }
+                  />
+
+                  <StoreImageField
+                    id="philoSecondaryImageUrl"
+                    label="Ảnh phụ Section Triết lý (Khung vuông nhỏ góc phải dưới)"
+                    description="Hiển thị chồng góc dưới bên phải khung ảnh chính trên màn hình tablet/desktop."
+                    value={philosophyForm.watch('secondaryImageUrl') || ''}
+                    defaultPreview={heroBg}
+                    aspectRatio="1/1"
+                    recommendedSize="600 × 600 px (tỉ lệ vuông 1:1)"
+                    uploadPrefix="landing-philosophy-sub"
+                    onChange={(url) =>
+                      philosophyForm.setValue('secondaryImageUrl', url, { shouldDirty: true })
+                    }
+                  />
+                </div>
+
                 <div className="flex justify-end pt-2">
                   <Button type="submit" disabled={updateMutation.isPending}>
                     {updateMutation.isPending ? (
@@ -759,6 +812,20 @@ export default function StoreConfigPage() {
                     placeholder="Chúng tôi luôn sẵn sàng lắng nghe & tư vấn..."
                   />
                 </div>
+
+                <StoreImageField
+                  id="contactBannerImageUrl"
+                  label="Ảnh không gian tiệm hoa / Banner Trang Liên hệ"
+                  description="Hiển thị khung ảnh giới thiệu không gian tiệm hoa ở đầu trang Liên hệ. Để trống nếu chỉ muốn hiển thị chữ."
+                  value={contactForm.watch('bannerImageUrl') || ''}
+                  aspectRatio="16/9"
+                  recommendedSize="1440 × 600 px (ảnh ngang)"
+                  uploadPrefix="contact-banner"
+                  optional
+                  onChange={(url) =>
+                    contactForm.setValue('bannerImageUrl', url, { shouldDirty: true })
+                  }
+                />
               </CardContent>
             </Card>
 
@@ -941,6 +1008,20 @@ export default function StoreConfigPage() {
                   </div>
                 </div>
 
+                <StoreImageField
+                  id="shopBannerImageUrl"
+                  label="Ảnh Banner đầu Trang Cửa hàng"
+                  description="Hiển thị khung ảnh banner phía dưới tiêu đề trang Cửa hàng. Để trống nếu muốn giữ giao diện tối giản."
+                  value={shopForm.watch('bannerImageUrl') || ''}
+                  aspectRatio="16/9"
+                  recommendedSize="1600 × 600 px (ảnh ngang)"
+                  uploadPrefix="shop-banner"
+                  optional
+                  onChange={(url) =>
+                    shopForm.setValue('bannerImageUrl', url, { shouldDirty: true })
+                  }
+                />
+
                 <div className="flex justify-end pt-2">
                   <Button type="submit" disabled={updateMutation.isPending}>
                     {updateMutation.isPending ? (
@@ -999,6 +1080,20 @@ export default function StoreConfigPage() {
                     rows={3}
                   />
                 </div>
+
+                <StoreImageField
+                  id="aboutStoryImageUrl"
+                  label="Ảnh minh hoạ Câu chuyện thương hiệu (Cột phải)"
+                  description="Hiển thị ở khung ảnh lớn đầu trang Giới thiệu."
+                  value={aboutForm.watch('storyImageUrl') || ''}
+                  defaultPreview={heroBg}
+                  aspectRatio="4/3"
+                  recommendedSize="1000 × 750 px (tỉ lệ 4:3)"
+                  uploadPrefix="about-story"
+                  onChange={(url) =>
+                    aboutForm.setValue('storyImageUrl', url, { shouldDirty: true })
+                  }
+                />
               </CardContent>
             </Card>
 
@@ -1121,6 +1216,18 @@ export default function StoreConfigPage() {
                   <Label htmlFor="teamParagraph">Mô tả đội ngũ florist</Label>
                   <Textarea id="teamParagraph" {...aboutForm.register('teamParagraph')} rows={3} />
                 </div>
+
+                <StoreImageField
+                  id="aboutTeamImageUrl"
+                  label="Ảnh Đội ngũ nghệ nhân cắm hoa (Cột trái)"
+                  description="Hiển thị trong khung vuông bo tròn ở section Đội ngũ nghệ nhân cuối trang Giới thiệu."
+                  value={aboutForm.watch('teamImageUrl') || ''}
+                  defaultPreview={product1}
+                  aspectRatio="1/1"
+                  recommendedSize="800 × 800 px (tỉ lệ vuông 1:1)"
+                  uploadPrefix="about-team"
+                  onChange={(url) => aboutForm.setValue('teamImageUrl', url, { shouldDirty: true })}
+                />
               </CardContent>
             </Card>
 

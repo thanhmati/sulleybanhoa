@@ -23,6 +23,7 @@ export default function ContactPage() {
       <SEO
         title="Liên hệ"
         description={`Liên hệ với Sulleybanhoa để được tư vấn thiết kế hoa tươi phong cách Hàn Quốc. Hotline: ${contact.phone}.`}
+        image={contact.bannerImageUrl || undefined}
       />
 
       <div className="relative overflow-hidden bg-dot-pattern min-h-screen">
@@ -40,6 +41,21 @@ export default function ContactPage() {
               'Chúng tôi luôn sẵn sàng lắng nghe & tư vấn để mang đến những thiết kế hoa ưng ý nhất cho bạn.'}
           </p>
         </div>
+
+        {/* Optional Contact Store Banner Image */}
+        {contact.bannerImageUrl && (
+          <div className="container mx-auto px-4 max-w-6xl mb-12">
+            <div className="p-2 rounded-[2.2rem] bg-white border border-border shadow-md">
+              <div className="rounded-[calc(2.2rem-0.5rem)] overflow-hidden aspect-[16/6] md:aspect-[21/6] bg-cream">
+                <img
+                  src={contact.bannerImageUrl}
+                  alt={contact.title || 'Không gian tiệm hoa Sulley'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="container mx-auto px-4 max-w-6xl pb-24">
           <div className="grid md:grid-cols-12 gap-12 items-start">
