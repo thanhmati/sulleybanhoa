@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useProductDetailQuery, useProductsQuery } from '@/hooks/useProducts';
 import { useCategoriesQuery } from '@/hooks/useCategories';
 import { useFlowerTypesQuery } from '@/hooks/useFlowerTypes';
 import { useOccasionsQuery } from '@/hooks/useOccasions';
+import { useStoreSettingsQuery } from '@/hooks/useStoreSettings';
+import { formatCurrency } from '@/lib/utils/formatters';
 import {
   ArrowLeft,
   Truck,
@@ -16,6 +18,10 @@ import {
   Tag,
   Sparkles,
   Heart,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { SEO } from '@/components/shared/SEO';
 import { ProductCard } from '@/components/shop/ProductCard';
@@ -27,13 +33,31 @@ export default function ProductDetailPage() {
   const { data: categories = [] } = useCategoriesQuery();
   const { data: dbFlowerTypes = [] } = useFlowerTypesQuery();
   const { data: dbOccasions = [] } = useOccasionsQuery();
+  const { data: settings } = useStoreSettingsQuery();
   const [activeImage, setActiveImage] = useState<string>('');
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isDescriptionClamped, setIsDescriptionClamped] = useState(false);
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (product) {
       setActiveImage(product.imageUrl);
+      setIsDescriptionExpanded(false);
     }
   }, [product]);
+
+  useEffect(() => {
+    if (!product?.description || isDescriptionExpanded) return;
+
+    const frame = requestAnimationFrame(() => {
+      const el = descriptionRef.current;
+      if (el) {
+        setIsDescriptionClamped(el.scrollHeight > el.clientHeight + 1);
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [product?.description, isDescriptionExpanded]);
 
   if (isLoading) {
     return (
@@ -86,66 +110,111 @@ export default function ProductDetailPage() {
 
   const galleryImages =
     product.images && product.images.length > 0 ? product.images : [product.imageUrl];
+  const currentImageIndex = Math.max(
+    0,
+    galleryImages.findIndex((img) => img === (activeImage || product.imageUrl)),
+  );
+  const handlePrevImage = () => {
+    const prevIdx = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+    setActiveImage(galleryImages[prevIdx]);
+  };
+  const handleNextImage = () => {
+    const nextIdx = (currentImageIndex + 1) % galleryImages.length;
+    setActiveImage(galleryImages[nextIdx]);
+  };
+
+  const contactPhone = settings?.store_contact?.phone || '034 908 1629';
+  const contactPhoneHref = `tel:${contactPhone.replace(/\s+/g, '')}`;
+  const contactZaloUrl = settings?.store_contact?.zaloUrl || 'https://zalo.me';
 
   return (
     <div className="relative overflow-hidden bg-dot-pattern min-h-screen">
       {/* Ambient background blur orbs */}
       <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-primary/30 to-secondary/30 rounded-full blur-[130px] -z-10 pointer-events-none" />
 
-      <div className="container mx-auto px-4 max-w-6xl py-10">
+      <div className="container mx-auto px-4 max-w-6xl py-5 md:py-6">
         <SEO title={product.name} description={product.description} image={product.imageUrl} />
 
         {/* Back Navigation Pill */}
-        <div className="mb-8">
+        <div className="mb-4 md:mb-5">
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-border text-xs font-medium text-foreground hover:bg-primary/10 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-border text-xs font-medium text-foreground hover:bg-primary/10 transition-colors shadow-xs"
           >
             <ArrowLeft size={14} className="text-primary-dark" />
             Quay lại danh sách sản phẩm
           </Link>
         </div>
 
-        <div className="grid md:grid-cols-12 gap-12 items-start mb-24">
+        <div className="grid md:grid-cols-12 gap-8 lg:gap-10 items-start mb-20">
           {/* Left Gallery (Doppelrand Frame) */}
-          <div className="md:col-span-6 space-y-4">
-            <div className="p-2.5 rounded-[2.5rem] bg-white border border-border shadow-xl shadow-primary/10">
-              <div className="relative aspect-[4/5] rounded-[calc(2.5rem-0.625rem)] overflow-hidden bg-cream">
-                {product.isBestSeller && (
-                  <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm border border-white/50">
-                    Bán chạy
-                  </div>
-                )}
-                {product.isNew && (
-                  <div className="absolute top-4 left-4 z-10 bg-primary px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-white shadow-sm">
-                    Mới
-                  </div>
-                )}
+          <div className="md:col-span-5 space-y-3 md:sticky md:top-24">
+            <div className="p-2 rounded-[2rem] bg-white border border-border shadow-xl shadow-primary/10">
+              <div className="relative aspect-[4/5] max-h-[440px] lg:max-h-[480px] w-full rounded-[calc(2rem-0.5rem)] overflow-hidden bg-cream">
+                <div className="absolute top-3 left-3 z-10 flex gap-1.5">
+                  {product.isBestSeller && (
+                    <div className="bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider text-foreground shadow-sm border border-white/50">
+                      Bán chạy
+                    </div>
+                  )}
+                  {product.isNew && (
+                    <div className="bg-primary px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm">
+                      Mới
+                    </div>
+                  )}
+                </div>
+
                 <img
                   src={activeImage || product.imageUrl}
                   alt={product.name}
                   className="w-full h-full object-cover transition-all duration-500"
                 />
+
+                {/* Quick Prev / Next Image Controls */}
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevImage}
+                      aria-label="Ảnh trước"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm border border-border/80 text-foreground hover:bg-white shadow-sm flex items-center justify-center transition-all cursor-pointer"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextImage}
+                      aria-label="Ảnh tiếp theo"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm border border-border/80 text-foreground hover:bg-white shadow-sm flex items-center justify-center transition-all cursor-pointer"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                    <span className="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-white text-[11px] font-medium tabular-nums">
+                      {currentImageIndex + 1} / {galleryImages.length}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Thumbnails Carousel */}
+            {/* Thumbnails Strip */}
             {galleryImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {galleryImages.map((img, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setActiveImage(img)}
-                    className={`relative w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 border-2 transition-all p-0.5 bg-white ${
-                      activeImage === img
-                        ? 'border-primary shadow-md'
+                    className={`relative w-15 h-15 rounded-xl overflow-hidden shrink-0 border-2 transition-all p-0.5 bg-white cursor-pointer ${
+                      (activeImage || product.imageUrl) === img
+                        ? 'border-primary shadow-sm ring-2 ring-primary/25'
                         : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img
                       src={img}
                       alt={`${product.name} ${index + 1}`}
-                      className="w-full h-full object-cover rounded-xl"
+                      className="w-full h-full object-cover rounded-[10px]"
                     />
                   </button>
                 ))}
@@ -154,29 +223,30 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Right Details Column */}
-          <div className="md:col-span-6 space-y-8 text-left">
-            <div className="space-y-4">
-              <div className="eyebrow-tag">THIẾT KẾ HOA THỦ CÔNG</div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-foreground leading-tight">
+          <div className="md:col-span-7 space-y-5 text-left">
+            <div className="space-y-3">
+              <div className="eyebrow-tag text-[10px] px-3 py-1">THIẾT KẾ HOA THỦ CÔNG</div>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-foreground leading-tight">
                 {product.name}
               </h1>
 
-              <div className="flex items-center gap-4 flex-wrap pt-1">
-                <span className="text-2xl font-bold font-serif text-foreground bg-primary/20 px-4 py-1 rounded-full">
-                  {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(
-                    product.price,
-                  )}
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-xl sm:text-2xl font-bold font-serif text-primary-dark bg-primary/20 px-4 py-1 rounded-full tabular-nums">
+                  {formatCurrency(product.price)}
+                </span>
+                <span className="text-xs text-gray-400 font-medium">
+                  Đã bao gồm VAT &amp; Giấy gói cao cấp
                 </span>
               </div>
 
               {/* Product Category & Attributes Info Box */}
-              <div className="p-4 rounded-2xl bg-white border border-border/80 shadow-xs space-y-3">
+              <div className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-xs space-y-2.5">
                 {/* Category */}
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-muted-foreground w-32 shrink-0 flex items-center gap-1.5">
-                    <Tag size={13} className="text-primary-dark" /> Danh mục sản phẩm:
+                  <span className="font-semibold text-muted-foreground w-28 shrink-0 flex items-center gap-1.5 whitespace-nowrap">
+                    <Tag size={13} className="text-primary-dark shrink-0" /> Danh mục:
                   </span>
-                  <span className="font-bold text-foreground bg-primary/20 px-3 py-1 rounded-full text-xs">
+                  <span className="font-bold text-foreground bg-primary/20 px-2.5 py-0.5 rounded-full text-xs">
                     {categoryName}
                   </span>
                 </div>
@@ -184,14 +254,14 @@ export default function ProductDetailPage() {
                 {/* Flower Types */}
                 {flowerTypeNames.length > 0 && (
                   <div className="flex items-start gap-2 text-xs pt-2 border-t border-border/60">
-                    <span className="font-semibold text-muted-foreground w-32 shrink-0 flex items-center gap-1.5 pt-0.5">
-                      <Sparkles size={13} className="text-primary-dark" /> Thành phần hoa:
+                    <span className="font-semibold text-muted-foreground w-28 shrink-0 flex items-center gap-1.5 pt-0.5 whitespace-nowrap">
+                      <Sparkles size={13} className="text-primary-dark shrink-0" /> Thành phần:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {flowerTypeNames.map((name, i) => (
                         <span
                           key={i}
-                          className="bg-cream border border-border/80 text-foreground px-2.5 py-0.5 rounded-full text-xs font-medium"
+                          className="bg-cream border border-border/80 text-foreground px-2.5 py-0.5 rounded-full text-[11px] font-medium"
                         >
                           {name}
                         </span>
@@ -203,14 +273,14 @@ export default function ProductDetailPage() {
                 {/* Occasions */}
                 {occasionNames.length > 0 && (
                   <div className="flex items-start gap-2 text-xs pt-2 border-t border-border/60">
-                    <span className="font-semibold text-muted-foreground w-32 shrink-0 flex items-center gap-1.5 pt-0.5">
-                      <Heart size={13} className="text-secondary-dark" /> Dịp tặng phù hợp:
+                    <span className="font-semibold text-muted-foreground w-28 shrink-0 flex items-center gap-1.5 pt-0.5 whitespace-nowrap">
+                      <Heart size={13} className="text-secondary-dark shrink-0" /> Dịp tặng:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {occasionNames.map((name, i) => (
                         <span
                           key={i}
-                          className="bg-secondary/20 border border-secondary/40 text-secondary-dark px-2.5 py-0.5 rounded-full text-xs font-medium"
+                          className="bg-secondary/20 border border-secondary/40 text-secondary-dark px-2.5 py-0.5 rounded-full text-[11px] font-medium"
                         >
                           {name}
                         </span>
@@ -220,41 +290,69 @@ export default function ProductDetailPage() {
                 )}
               </div>
 
-              <p className="text-gray-600 text-base leading-relaxed pt-2">{product.description}</p>
+              {product.description && (
+                <div className="space-y-1.5 pt-1">
+                  <p
+                    ref={descriptionRef}
+                    className={`text-gray-600 text-sm leading-relaxed whitespace-pre-line ${
+                      isDescriptionExpanded ? '' : 'line-clamp-3'
+                    }`}
+                  >
+                    {product.description}
+                  </p>
+                  {(isDescriptionClamped || isDescriptionExpanded) && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDescriptionExpanded((prev) => !prev)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-dark hover:underline cursor-pointer"
+                    >
+                      {isDescriptionExpanded ? (
+                        <>
+                          Thu gọn <ChevronUp size={14} />
+                        </>
+                      ) : (
+                        <>
+                          Xem thêm <ChevronDown size={14} />
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Button-in-Button Consultation Action CTAs */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-2">
-              <a href="https://zalo.me" target="_blank" rel="noreferrer" className="flex-1">
-                <Button className="w-full h-14 rounded-full bg-brand-dark hover:bg-[#333] text-white text-base font-medium transition-all hover:scale-[1.02] active:scale-[0.98] group flex items-center justify-center gap-3">
-                  <MessageCircle size={18} />
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <a href={contactZaloUrl} target="_blank" rel="noreferrer" className="flex-1">
+                <Button className="w-full h-12 rounded-full bg-brand-dark hover:bg-[#333] text-white text-sm font-medium transition-all hover:scale-[1.01] active:scale-[0.99] group flex items-center justify-center gap-2.5">
+                  <MessageCircle size={17} />
                   <span>Tư vấn qua Zalo</span>
-                  <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:rotate-45 transition-transform">
-                    <ArrowUpRight size={14} />
+                  <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:rotate-45 transition-transform">
+                    <ArrowUpRight size={13} />
                   </span>
                 </Button>
               </a>
 
-              <a href="tel:0349081629" className="flex-1">
+              <a href={contactPhoneHref} className="flex-1">
                 <Button
                   variant="outline"
-                  className="w-full h-14 rounded-full border-2 border-foreground/20 bg-white hover:bg-foreground text-foreground hover:text-white text-base font-medium transition-all duration-300 group flex items-center justify-center gap-3"
+                  className="w-full h-12 rounded-full border-2 border-foreground/20 bg-white hover:bg-foreground text-foreground hover:text-white text-sm font-medium transition-all duration-300 group flex items-center justify-center gap-2.5"
                 >
-                  <Phone size={18} />
-                  <span>034 908 1629</span>
-                  <span className="w-7 h-7 rounded-full bg-foreground/10 group-hover:bg-white/20 flex items-center justify-center text-foreground group-hover:text-white transition-colors">
-                    <ArrowUpRight size={14} />
+                  <Phone size={17} />
+                  <span>{contactPhone}</span>
+                  <span className="w-6 h-6 rounded-full bg-foreground/10 group-hover:bg-white/20 flex items-center justify-center text-foreground group-hover:text-white transition-colors">
+                    <ArrowUpRight size={13} />
                   </span>
                 </Button>
               </a>
             </div>
 
             {/* Doppelrand Trust Badges Grid */}
-            <div className="p-1 rounded-[2rem] bg-white border border-border shadow-sm">
-              <div className="p-5 rounded-[calc(2rem-0.25rem)] bg-cream grid grid-cols-2 gap-4">
-                <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-full bg-primary/30 flex items-center justify-center text-primary-dark shrink-0">
-                    <Truck size={18} />
+            <div className="p-1 rounded-[1.75rem] bg-white border border-border shadow-xs">
+              <div className="p-4 rounded-[calc(1.75rem-0.25rem)] bg-cream grid grid-cols-2 gap-3">
+                <div className="flex gap-2.5 items-center">
+                  <div className="w-9 h-9 rounded-full bg-primary/30 flex items-center justify-center text-primary-dark shrink-0">
+                    <Truck size={16} />
                   </div>
                   <div>
                     <h4 className="font-semibold text-xs text-foreground">Giao hàng miễn phí</h4>
@@ -262,9 +360,9 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-full bg-primary/30 flex items-center justify-center text-primary-dark shrink-0">
-                    <ShieldCheck size={18} />
+                <div className="flex gap-2.5 items-center">
+                  <div className="w-9 h-9 rounded-full bg-primary/30 flex items-center justify-center text-primary-dark shrink-0">
+                    <ShieldCheck size={16} />
                   </div>
                   <div>
                     <h4 className="font-semibold text-xs text-foreground">Đảm bảo độ tươi</h4>
@@ -275,9 +373,9 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Product Care Guide */}
-            <div className="space-y-3 pt-2">
-              <h3 className="font-serif text-lg font-bold text-foreground">Hướng dẫn bảo quản</h3>
-              <ul className="list-disc list-inside space-y-1.5 text-xs text-gray-600 leading-relaxed">
+            <div className="space-y-2 pt-1">
+              <h3 className="font-serif text-base font-bold text-foreground">Hướng dẫn bảo quản</h3>
+              <ul className="list-disc list-inside space-y-1 text-xs text-gray-600 leading-relaxed">
                 <li>Đặt hoa ở nơi thoáng mát, tránh ánh nắng trực tiếp và luồng gió máy lạnh.</li>
                 <li>Thay nước sạch hàng ngày và cắt bớt cành hoa 1cm theo góc nghiêng 45 độ.</li>
                 <li>Tặng kèm thiệp chúc mừng thiết kế riêng theo yêu cầu.</li>

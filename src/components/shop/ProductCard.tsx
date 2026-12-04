@@ -87,43 +87,64 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
       </div>
 
       {/* Product Content Details */}
-      <CardContent className="px-3 pb-3 pt-1 space-y-2 flex-1 flex flex-col justify-between">
-        <div>
-          {/* Flower Type & Occasion Tags */}
-          <div className="space-y-1 mb-2">
-            {flowerTypeNames.length > 0 && (
-              <div className="text-[11px] font-medium text-primary-dark tracking-wide flex items-center gap-1 line-clamp-1">
-                <span className="font-semibold text-gray-500">Loại hoa:</span>
-                <span>{flowerTypeNames.join(', ')}</span>
-              </div>
-            )}
-            {occasionNames.length > 0 && (
-              <div className="text-[11px] font-medium text-secondary-dark tracking-wide flex items-center gap-1 line-clamp-1">
-                <span className="font-semibold text-gray-500">Dịp thích hợp:</span>
-                <span>{occasionNames.join(', ')}</span>
-              </div>
-            )}
-          </div>
-
+      <CardContent className="px-3 pb-3 pt-1 space-y-2.5 flex-1 flex flex-col justify-between min-w-0">
+        <div className="min-w-0 space-y-2.5">
           {/* Product Name & Price Header */}
-          <div className="flex justify-between items-start gap-2">
-            <Link
-              to={`/product/${product.id}`}
-              className="group-hover:text-primary-dark transition-colors"
-            >
-              <h3 className="text-base font-serif font-bold text-foreground leading-snug line-clamp-1">
-                {product.name}
-              </h3>
-            </Link>
-            <span className="font-semibold text-xs text-charcoal bg-primary/30 px-2.5 py-1 rounded-full shrink-0 tabular-nums">
-              {formatCurrency(product.price)}
-            </span>
+          <div className="min-w-0">
+            <div className="flex justify-between items-start gap-2">
+              <Link
+                to={`/product/${product.id}`}
+                className="min-w-0 flex-1 group-hover:text-primary-dark transition-colors"
+                title={product.name}
+              >
+                <h3 className="text-base font-serif font-bold text-foreground leading-snug truncate">
+                  {product.name}
+                </h3>
+              </Link>
+              <span className="font-semibold text-xs text-charcoal bg-primary/30 px-2.5 py-1 rounded-full shrink-0 tabular-nums">
+                {formatCurrency(product.price)}
+              </span>
+            </div>
+
+            {/* Short Description */}
+            {product.description && (
+              <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-1.5 font-normal">
+                {product.description}
+              </p>
+            )}
           </div>
 
-          {/* Short Description */}
-          <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-1.5 font-normal">
-            {product.description}
-          </p>
+          {/* Flower Type & Occasion Tags (Single-line truncated) */}
+          {(flowerTypeNames.length > 0 || occasionNames.length > 0) && (
+            <div className="space-y-1 pt-1 min-w-0">
+              {flowerTypeNames.length > 0 && (
+                <div
+                  className="flex items-center gap-1.5 min-w-0 text-[11px] leading-snug tracking-wide"
+                  title={flowerTypeNames.join(', ')}
+                >
+                  <span className="font-semibold text-gray-500 shrink-0 whitespace-nowrap">
+                    Loại hoa:
+                  </span>
+                  <span className="truncate font-medium text-primary-dark">
+                    {flowerTypeNames.join(', ')}
+                  </span>
+                </div>
+              )}
+              {occasionNames.length > 0 && (
+                <div
+                  className="flex items-center gap-1.5 min-w-0 text-[11px] leading-snug tracking-wide"
+                  title={occasionNames.join(', ')}
+                >
+                  <span className="font-semibold text-gray-500 shrink-0 whitespace-nowrap">
+                    Dịp thích hợp:
+                  </span>
+                  <span className="truncate font-medium text-secondary-dark">
+                    {occasionNames.join(', ')}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Card Footer */}
